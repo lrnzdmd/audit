@@ -10,6 +10,7 @@ const ADA: User = {
   email: 'ada@example.com',
   full_name: 'Ada Lovelace',
   date_joined: '2026-12-15T00:00:00Z',
+  memberships: [],
 }
 
 type RouteHandler = (request: Request) => Response | Promise<Response>
@@ -30,6 +31,9 @@ function stubApi(handlers: Record<string, RouteHandler>) {
     if (handler) return handler(request)
     if (key === 'GET /api/health/') {
       return jsonResponse({ status: 'ok', database: 'ok' })
+    }
+    if (key === 'GET /api/orgs/') {
+      return jsonResponse([])
     }
     if (key === 'GET /api/auth/csrf/') {
       document.cookie = 'csrftoken=test-csrf-token; path=/'

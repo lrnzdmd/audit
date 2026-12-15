@@ -114,10 +114,203 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/orgs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["orgs_list"];
+        put?: never;
+        post: operations["orgs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{org_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Resolve and enforce organization membership before any handler runs.
+         *
+         *     Every tenant-scoped view inherits this mixin. Authenticated users who do not
+         *     belong to the requested organization receive 404 Not Found rather than 403, so
+         *     organization IDs and nested resources cannot be enumerated across tenants.
+         */
+        get: operations["orgs_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Resolve and enforce organization membership before any handler runs.
+         *
+         *     Every tenant-scoped view inherits this mixin. Authenticated users who do not
+         *     belong to the requested organization receive 404 Not Found rather than 403, so
+         *     organization IDs and nested resources cannot be enumerated across tenants.
+         */
+        delete: operations["orgs_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Resolve and enforce organization membership before any handler runs.
+         *
+         *     Every tenant-scoped view inherits this mixin. Authenticated users who do not
+         *     belong to the requested organization receive 404 Not Found rather than 403, so
+         *     organization IDs and nested resources cannot be enumerated across tenants.
+         */
+        patch: operations["orgs_partial_update"];
+        trace?: never;
+    };
+    "/api/orgs/{org_id}/members/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Resolve and enforce organization membership before any handler runs.
+         *
+         *     Every tenant-scoped view inherits this mixin. Authenticated users who do not
+         *     belong to the requested organization receive 404 Not Found rather than 403, so
+         *     organization IDs and nested resources cannot be enumerated across tenants.
+         */
+        get: operations["orgs_members_list"];
+        put?: never;
+        /**
+         * @description Resolve and enforce organization membership before any handler runs.
+         *
+         *     Every tenant-scoped view inherits this mixin. Authenticated users who do not
+         *     belong to the requested organization receive 404 Not Found rather than 403, so
+         *     organization IDs and nested resources cannot be enumerated across tenants.
+         */
+        post: operations["orgs_members_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{org_id}/members/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Resolve and enforce organization membership before any handler runs.
+         *
+         *     Every tenant-scoped view inherits this mixin. Authenticated users who do not
+         *     belong to the requested organization receive 404 Not Found rather than 403, so
+         *     organization IDs and nested resources cannot be enumerated across tenants.
+         */
+        get: operations["orgs_members_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Resolve and enforce organization membership before any handler runs.
+         *
+         *     Every tenant-scoped view inherits this mixin. Authenticated users who do not
+         *     belong to the requested organization receive 404 Not Found rather than 403, so
+         *     organization IDs and nested resources cannot be enumerated across tenants.
+         */
+        delete: operations["orgs_members_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Resolve and enforce organization membership before any handler runs.
+         *
+         *     Every tenant-scoped view inherits this mixin. Authenticated users who do not
+         *     belong to the requested organization receive 404 Not Found rather than 403, so
+         *     organization IDs and nested resources cannot be enumerated across tenants.
+         */
+        patch: operations["orgs_members_partial_update"];
+        trace?: never;
+    };
+    "/api/orgs/{org_id}/projects/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Resolve and enforce organization membership before any handler runs.
+         *
+         *     Every tenant-scoped view inherits this mixin. Authenticated users who do not
+         *     belong to the requested organization receive 404 Not Found rather than 403, so
+         *     organization IDs and nested resources cannot be enumerated across tenants.
+         */
+        get: operations["orgs_projects_list"];
+        put?: never;
+        /**
+         * @description Resolve and enforce organization membership before any handler runs.
+         *
+         *     Every tenant-scoped view inherits this mixin. Authenticated users who do not
+         *     belong to the requested organization receive 404 Not Found rather than 403, so
+         *     organization IDs and nested resources cannot be enumerated across tenants.
+         */
+        post: operations["orgs_projects_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{org_id}/projects/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Resolve and enforce organization membership before any handler runs.
+         *
+         *     Every tenant-scoped view inherits this mixin. Authenticated users who do not
+         *     belong to the requested organization receive 404 Not Found rather than 403, so
+         *     organization IDs and nested resources cannot be enumerated across tenants.
+         */
+        get: operations["orgs_projects_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Resolve and enforce organization membership before any handler runs.
+         *
+         *     Every tenant-scoped view inherits this mixin. Authenticated users who do not
+         *     belong to the requested organization receive 404 Not Found rather than 403, so
+         *     organization IDs and nested resources cannot be enumerated across tenants.
+         */
+        delete: operations["orgs_projects_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Resolve and enforce organization membership before any handler runs.
+         *
+         *     Every tenant-scoped view inherits this mixin. Authenticated users who do not
+         *     belong to the requested organization receive 404 Not Found rather than 403, so
+         *     organization IDs and nested resources cannot be enumerated across tenants.
+         */
+        patch: operations["orgs_projects_partial_update"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AddMemberRequest: {
+            /** Format: email */
+            email: string;
+            /** @default auditor */
+            role: components["schemas"]["RoleEnum"];
+        };
         Health: {
             status: string;
             database: string;
@@ -127,12 +320,101 @@ export interface components {
             email: string;
             password: string;
         };
+        Membership: {
+            readonly id: number;
+            readonly user_id: number;
+            /** Format: email */
+            readonly email: string;
+            readonly full_name: string;
+            role?: components["schemas"]["RoleEnum"];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        Organization: {
+            readonly id: number;
+            name: string;
+            slug?: string;
+            readonly role: components["schemas"]["RoleEnum"];
+            readonly member_count: number;
+            readonly project_count: number;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        OrganizationRequest: {
+            name: string;
+            slug?: string;
+        };
+        PatchedOrganizationRequest: {
+            name?: string;
+            slug?: string;
+        };
+        PatchedProjectRequest: {
+            name?: string;
+            client_name?: string;
+            description?: string;
+            target_urls?: string[];
+            /** Format: date */
+            start_date?: string | null;
+            /** Format: date */
+            end_date?: string | null;
+            status?: components["schemas"]["StatusEnum"];
+        };
+        PatchedUpdateMemberRequest: {
+            role?: components["schemas"]["RoleEnum"];
+        };
+        Project: {
+            readonly id: number;
+            readonly organization_id: number;
+            name: string;
+            client_name: string;
+            description?: string;
+            target_urls?: string[];
+            /** Format: date */
+            start_date?: string | null;
+            /** Format: date */
+            end_date?: string | null;
+            status?: components["schemas"]["StatusEnum"];
+            readonly created_by_name: string | null;
+            /** Format: email */
+            readonly created_by_email: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        ProjectRequest: {
+            name: string;
+            client_name: string;
+            description?: string;
+            target_urls?: string[];
+            /** Format: date */
+            start_date?: string | null;
+            /** Format: date */
+            end_date?: string | null;
+            status?: components["schemas"]["StatusEnum"];
+        };
         RegisterRequest: {
             /** Format: email */
             email: string;
             full_name: string;
             password: string;
         };
+        /**
+         * @description * `owner` - Owner
+         *     * `auditor` - Auditor
+         * @enum {string}
+         */
+        RoleEnum: "owner" | "auditor";
+        /**
+         * @description * `planned` - Planned
+         *     * `active` - Active
+         *     * `completed` - Completed
+         *     * `archived` - Archived
+         * @enum {string}
+         */
+        StatusEnum: "planned" | "active" | "completed" | "archived";
         User: {
             readonly id: number;
             /** Format: email */
@@ -140,6 +422,13 @@ export interface components {
             readonly full_name: string;
             /** Format: date-time */
             readonly date_joined: string;
+            readonly memberships: components["schemas"]["UserMembershipSummary"][];
+        };
+        UserMembershipSummary: {
+            readonly organization_id: number;
+            readonly organization_name: string;
+            readonly organization_slug: string;
+            readonly role: components["schemas"]["RoleEnum"];
         };
     };
     responses: never;
@@ -278,6 +567,361 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    orgs_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organization"][];
+                };
+            };
+        };
+    };
+    orgs_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrganizationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrganizationRequest"];
+                "multipart/form-data": components["schemas"]["OrganizationRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organization"];
+                };
+            };
+        };
+    };
+    orgs_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organization"];
+                };
+            };
+        };
+    };
+    orgs_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    orgs_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedOrganizationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedOrganizationRequest"];
+                "multipart/form-data": components["schemas"]["PatchedOrganizationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organization"];
+                };
+            };
+        };
+    };
+    orgs_members_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Membership"][];
+                };
+            };
+        };
+    };
+    orgs_members_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddMemberRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AddMemberRequest"];
+                "multipart/form-data": components["schemas"]["AddMemberRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Membership"];
+                };
+            };
+        };
+    };
+    orgs_members_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                org_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Membership"];
+                };
+            };
+        };
+    };
+    orgs_members_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                org_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    orgs_members_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                org_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedUpdateMemberRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedUpdateMemberRequest"];
+                "multipart/form-data": components["schemas"]["PatchedUpdateMemberRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Membership"];
+                };
+            };
+        };
+    };
+    orgs_projects_list: {
+        parameters: {
+            query?: {
+                /** @description Case-insensitive search across project name, client, and description. */
+                search?: string;
+                /** @description Filter projects by lifecycle status. */
+                status?: "active" | "archived" | "completed" | "planned";
+            };
+            header?: never;
+            path: {
+                org_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"][];
+                };
+            };
+        };
+    };
+    orgs_projects_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProjectRequest"];
+                "multipart/form-data": components["schemas"]["ProjectRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
+                };
+            };
+        };
+    };
+    orgs_projects_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                org_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
+                };
+            };
+        };
+    };
+    orgs_projects_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                org_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    orgs_projects_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                org_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedProjectRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedProjectRequest"];
+                "multipart/form-data": components["schemas"]["PatchedProjectRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
                 };
             };
         };

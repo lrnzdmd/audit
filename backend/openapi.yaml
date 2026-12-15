@@ -126,8 +126,487 @@ paths:
               schema:
                 $ref: '#/components/schemas/Health'
           description: ''
+  /api/orgs/:
+    get:
+      operationId: orgs_list
+      tags:
+      - orgs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Organization'
+          description: ''
+    post:
+      operationId: orgs_create
+      tags:
+      - orgs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrganizationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrganizationRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+  /api/orgs/{org_id}/:
+    get:
+      operationId: orgs_retrieve
+      description: |-
+        Resolve and enforce organization membership before any handler runs.
+
+        Every tenant-scoped view inherits this mixin. Authenticated users who do not
+        belong to the requested organization receive 404 Not Found rather than 403, so
+        organization IDs and nested resources cannot be enumerated across tenants.
+      parameters:
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+    patch:
+      operationId: orgs_partial_update
+      description: |-
+        Resolve and enforce organization membership before any handler runs.
+
+        Every tenant-scoped view inherits this mixin. Authenticated users who do not
+        belong to the requested organization receive 404 Not Found rather than 403, so
+        organization IDs and nested resources cannot be enumerated across tenants.
+      parameters:
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganizationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganizationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganizationRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+    delete:
+      operationId: orgs_destroy
+      description: |-
+        Resolve and enforce organization membership before any handler runs.
+
+        Every tenant-scoped view inherits this mixin. Authenticated users who do not
+        belong to the requested organization receive 404 Not Found rather than 403, so
+        organization IDs and nested resources cannot be enumerated across tenants.
+      parameters:
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/orgs/{org_id}/members/:
+    get:
+      operationId: orgs_members_list
+      description: |-
+        Resolve and enforce organization membership before any handler runs.
+
+        Every tenant-scoped view inherits this mixin. Authenticated users who do not
+        belong to the requested organization receive 404 Not Found rather than 403, so
+        organization IDs and nested resources cannot be enumerated across tenants.
+      parameters:
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Membership'
+          description: ''
+    post:
+      operationId: orgs_members_create
+      description: |-
+        Resolve and enforce organization membership before any handler runs.
+
+        Every tenant-scoped view inherits this mixin. Authenticated users who do not
+        belong to the requested organization receive 404 Not Found rather than 403, so
+        organization IDs and nested resources cannot be enumerated across tenants.
+      parameters:
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddMemberRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AddMemberRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AddMemberRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membership'
+          description: ''
+  /api/orgs/{org_id}/members/{id}/:
+    get:
+      operationId: orgs_members_retrieve
+      description: |-
+        Resolve and enforce organization membership before any handler runs.
+
+        Every tenant-scoped view inherits this mixin. Authenticated users who do not
+        belong to the requested organization receive 404 Not Found rather than 403, so
+        organization IDs and nested resources cannot be enumerated across tenants.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membership'
+          description: ''
+    patch:
+      operationId: orgs_members_partial_update
+      description: |-
+        Resolve and enforce organization membership before any handler runs.
+
+        Every tenant-scoped view inherits this mixin. Authenticated users who do not
+        belong to the requested organization receive 404 Not Found rather than 403, so
+        organization IDs and nested resources cannot be enumerated across tenants.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUpdateMemberRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUpdateMemberRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUpdateMemberRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membership'
+          description: ''
+    delete:
+      operationId: orgs_members_destroy
+      description: |-
+        Resolve and enforce organization membership before any handler runs.
+
+        Every tenant-scoped view inherits this mixin. Authenticated users who do not
+        belong to the requested organization receive 404 Not Found rather than 403, so
+        organization IDs and nested resources cannot be enumerated across tenants.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/orgs/{org_id}/projects/:
+    get:
+      operationId: orgs_projects_list
+      description: |-
+        Resolve and enforce organization membership before any handler runs.
+
+        Every tenant-scoped view inherits this mixin. Authenticated users who do not
+        belong to the requested organization receive 404 Not Found rather than 403, so
+        organization IDs and nested resources cannot be enumerated across tenants.
+      parameters:
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: Case-insensitive search across project name, client, and description.
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - active
+          - archived
+          - completed
+          - planned
+        description: Filter projects by lifecycle status.
+      tags:
+      - orgs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Project'
+          description: ''
+    post:
+      operationId: orgs_projects_create
+      description: |-
+        Resolve and enforce organization membership before any handler runs.
+
+        Every tenant-scoped view inherits this mixin. Authenticated users who do not
+        belong to the requested organization receive 404 Not Found rather than 403, so
+        organization IDs and nested resources cannot be enumerated across tenants.
+      parameters:
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProjectRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProjectRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+          description: ''
+  /api/orgs/{org_id}/projects/{id}/:
+    get:
+      operationId: orgs_projects_retrieve
+      description: |-
+        Resolve and enforce organization membership before any handler runs.
+
+        Every tenant-scoped view inherits this mixin. Authenticated users who do not
+        belong to the requested organization receive 404 Not Found rather than 403, so
+        organization IDs and nested resources cannot be enumerated across tenants.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+          description: ''
+    patch:
+      operationId: orgs_projects_partial_update
+      description: |-
+        Resolve and enforce organization membership before any handler runs.
+
+        Every tenant-scoped view inherits this mixin. Authenticated users who do not
+        belong to the requested organization receive 404 Not Found rather than 403, so
+        organization IDs and nested resources cannot be enumerated across tenants.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProjectRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProjectRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProjectRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+          description: ''
+    delete:
+      operationId: orgs_projects_destroy
+      description: |-
+        Resolve and enforce organization membership before any handler runs.
+
+        Every tenant-scoped view inherits this mixin. Authenticated users who do not
+        belong to the requested organization receive 404 Not Found rather than 403, so
+        organization IDs and nested resources cannot be enumerated across tenants.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
 components:
   schemas:
+    AddMemberRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          default: auditor
+      required:
+      - email
     Health:
       type: object
       properties:
@@ -154,6 +633,236 @@ components:
       required:
       - email
       - password
+    Membership:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user_id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        full_name:
+          type: string
+          readOnly: true
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - email
+      - full_name
+      - id
+      - user_id
+    Organization:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        slug:
+          oneOf:
+          - type: string
+            maxLength: 80
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+        member_count:
+          type: integer
+          readOnly: true
+        project_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - member_count
+      - name
+      - project_count
+      - role
+      - updated_at
+    OrganizationRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        slug:
+          oneOf:
+          - type: string
+            maxLength: 80
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+      required:
+      - name
+    PatchedOrganizationRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        slug:
+          oneOf:
+          - type: string
+            maxLength: 80
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+    PatchedProjectRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        client_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        description:
+          type: string
+        target_urls:
+          type: array
+          items:
+            type: string
+            format: uri
+            minLength: 1
+            maxLength: 2048
+          maxItems: 20
+        start_date:
+          type: string
+          format: date
+          nullable: true
+        end_date:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+    PatchedUpdateMemberRequest:
+      type: object
+      properties:
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+    Project:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        organization_id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        client_name:
+          type: string
+          maxLength: 150
+        description:
+          type: string
+        target_urls:
+          type: array
+          items:
+            type: string
+            format: uri
+            maxLength: 2048
+          maxItems: 20
+        start_date:
+          type: string
+          format: date
+          nullable: true
+        end_date:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        created_by_name:
+          type: string
+          nullable: true
+          readOnly: true
+        created_by_email:
+          type: string
+          format: email
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - client_name
+      - created_at
+      - created_by_email
+      - created_by_name
+      - id
+      - name
+      - organization_id
+      - updated_at
+    ProjectRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        client_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        description:
+          type: string
+        target_urls:
+          type: array
+          items:
+            type: string
+            format: uri
+            minLength: 1
+            maxLength: 2048
+          maxItems: 20
+        start_date:
+          type: string
+          format: date
+          nullable: true
+        end_date:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+      required:
+      - client_name
+      - name
     RegisterRequest:
       type: object
       properties:
@@ -175,6 +884,26 @@ components:
       - email
       - full_name
       - password
+    RoleEnum:
+      enum:
+      - owner
+      - auditor
+      type: string
+      description: |-
+        * `owner` - Owner
+        * `auditor` - Auditor
+    StatusEnum:
+      enum:
+      - planned
+      - active
+      - completed
+      - archived
+      type: string
+      description: |-
+        * `planned` - Planned
+        * `active` - Active
+        * `completed` - Completed
+        * `archived` - Archived
     User:
       type: object
       properties:
@@ -192,11 +921,39 @@ components:
           type: string
           format: date-time
           readOnly: true
+        memberships:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserMembershipSummary'
+          readOnly: true
       required:
       - date_joined
       - email
       - full_name
       - id
+      - memberships
+    UserMembershipSummary:
+      type: object
+      properties:
+        organization_id:
+          type: integer
+          readOnly: true
+        organization_name:
+          type: string
+          readOnly: true
+        organization_slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+      required:
+      - organization_id
+      - organization_name
+      - organization_slug
+      - role
   securitySchemes:
     cookieAuth:
       type: apiKey
