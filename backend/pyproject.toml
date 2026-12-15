@@ -32,7 +32,7 @@ plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
 exclude = ["\\.venv/", "migrations/"]
 
 [[tool.mypy.overrides]]
-module = ["drf_spectacular.*", "celery.*"]
+module = ["drf_spectacular.*", "celery.*", "reportlab.*"]
 ignore_missing_imports = true
 
 [tool.django-stubs]

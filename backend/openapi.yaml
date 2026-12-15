@@ -1364,6 +1364,34 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/orgs/{org_id}/projects/{project_id}/report/:
+    get:
+      operationId: orgs_projects_report_retrieve
+      description: Render the project's findings register, severity and workflow breakdowns,
+        and detailed findings as a downloadable PDF report.
+      parameters:
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
 components:
   schemas:
     ActivityLog:

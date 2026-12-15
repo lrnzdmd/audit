@@ -5,8 +5,8 @@ track fixes through to verification, and generate the report for the client.
 
 > **Status: Phase 2 in progress.** Phase 1 MVP is complete (organizations, roles, projects,
 > findings, server-side CVSS v3.1, comments, and verified evidence attachments). Scanner ingestion,
-> the organization activity log, and the security analytics dashboard are now in place; PDF reports
-> and production deployment remain.
+> the organization activity log, the security analytics dashboard, and PDF project reports are now
+> in place; production deployment remains.
 
 ## Stack
 
@@ -66,6 +66,9 @@ pre-commit install
 - **Authoritative server-side CVSS v3.1.** Clients submit the base vector; the server computes `cvss_score` per the FIRST v3.1 specification so scores cannot be forged.
 - **Verified, non-executable uploads & XSS-safe Markdown.** Evidence uploads are magic-byte inspected (HTML/SVG/executables rejected), stored under UUID filenames outside static routes, and served exclusively via authenticated endpoints with `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`, and a sandbox `Content-Security-Policy`. Markdown is rendered to React nodes without raw HTML passthrough and restricts links to `http`/`https`/`mailto`.
 - **Configuration from the environment only.** No secrets in the code; the app refuses to start without them.
+- **Self-contained PDF reports.** Reports are rendered server-side with ReportLab behind the same
+  tenant-scoped endpoint as every other resource, so a report can never include another
+  organization's findings. All user-supplied text is escaped before it reaches the PDF.
 - **Nothing exposed that doesn't need to be.** In development only the frontend and API are published,
   and only on `127.0.0.1`; the database lives on the internal Docker network.
 
@@ -79,6 +82,6 @@ pre-commit install
         background jobs
   - [x] activity log with signal-driven audit trail
   - [x] organization analytics dashboard
-  - [ ] PDF reports
+  - [x] PDF reports
   - [ ] production deployment with a public demo
 - [ ] **Phase 3 — Extras**: real-time updates, TOTP 2FA, client portal, self-audit in `SECURITY.md`

@@ -18,6 +18,10 @@ urlpatterns = [
         include("apps.imports.urls"),
     ),
     path(
+        "api/orgs/<int:org_id>/projects/<int:project_id>/report/",
+        include("apps.reports.urls"),
+    ),
+    path(
         "api/orgs/<int:org_id>/activity/",
         include("apps.activity.urls"),
     ),

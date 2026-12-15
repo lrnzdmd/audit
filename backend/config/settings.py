@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "apps.imports",
     "apps.activity",
     "apps.analytics",
+    "apps.reports",
 ]
 
 AUTH_USER_MODEL = "accounts.User"

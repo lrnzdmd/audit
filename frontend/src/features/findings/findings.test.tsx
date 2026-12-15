@@ -187,6 +187,10 @@ describe('Findings table and CVSS workflow', () => {
       await screen.findByRole('heading', { name: 'No findings recorded yet' }),
     ).toBeInTheDocument()
 
+    const reportLink = screen.getByRole('link', { name: 'Export PDF' })
+    expect(reportLink).toHaveAttribute('href', '/api/orgs/10/projects/101/report/')
+    expect(reportLink).toHaveAttribute('download')
+
     // Open create finding modal and fill with CVSS vector
     await user.click(screen.getByRole('button', { name: 'Record first finding' }))
     const dialog = await screen.findByRole('dialog')

@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
+  FileDown,
   LoaderCircle,
   MessageSquare,
   Paperclip,
@@ -18,7 +19,7 @@ import {
 import { useState } from 'react'
 import { ApiError } from '@/api/client'
 import { SpotlightCard } from '@/components/effects/spotlight-card'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { FormAlert } from '@/features/auth/form-alert'
@@ -193,17 +194,31 @@ export function FindingsPage({
             </p>
           </div>
 
-          <Button
-            type="button"
-            onClick={() => {
-              setEditingFinding(null)
-              setModalOpen(true)
-            }}
-            className="h-10 shrink-0 rounded-xl px-4 font-medium"
-          >
-            <Plus className="size-4" aria-hidden="true" />
-            <span>New finding</span>
-          </Button>
+          <div className="flex shrink-0 items-center gap-2">
+            <a
+              href={`/api/orgs/${organization.id}/projects/${project.id}/report/`}
+              download
+              className={cn(
+                buttonVariants({ variant: 'outline' }),
+                'h-10 rounded-xl px-4 font-medium',
+              )}
+            >
+              <FileDown className="size-4" aria-hidden="true" />
+              <span>Export PDF</span>
+            </a>
+
+            <Button
+              type="button"
+              onClick={() => {
+                setEditingFinding(null)
+                setModalOpen(true)
+              }}
+              className="h-10 rounded-xl px-4 font-medium"
+            >
+              <Plus className="size-4" aria-hidden="true" />
+              <span>New finding</span>
+            </Button>
+          </div>
         </div>
 
         <ProjectNav
