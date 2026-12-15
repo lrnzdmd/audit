@@ -12,13 +12,14 @@ import { NotFoundPage, RootLayout, RouteErrorPage } from '@/components/layout/ro
 import { meQueryOptions, safeRedirect } from '@/features/auth/api'
 import { LoginPage } from '@/features/auth/login-page'
 import { RegisterPage } from '@/features/auth/register-page'
-import type {
-  FindingCategory,
-  FindingFilters,
-  FindingOrdering,
-  FindingSeverity,
-  FindingSource,
-  FindingStatus,
+import {
+  type FindingCategory,
+  type FindingFilters,
+  type FindingOrdering,
+  findingQueryOptions,
+  type FindingSeverity,
+  type FindingSource,
+  type FindingStatus,
 } from '@/features/findings/api'
 import {
   FINDING_CATEGORIES,
@@ -32,6 +33,7 @@ import { type ProjectFilters, projectQueryOptions, type ProjectStatus } from '@/
 import { PROJECT_STATUSES } from '@/features/projects/schemas'
 import { HomePage } from '@/features/workspace/home-page'
 import {
+  FindingDetailView,
   OrgLayoutView,
   OrgProjectsView,
   OrgSettingsView,
@@ -236,6 +238,31 @@ const projectFindingsRoute = createRoute({
   notFoundComponent: NotFoundPage,
 })
 
+const findingDetailRoute = createRoute({
+  getParentRoute: () => orgLayoutRoute,
+  path: '/projects/$projectId/findings/$findingId',
+  beforeLoad: async ({ context, params }) => {
+    const projectId = parsePositiveInt(params.projectId)
+    const findingId = parsePositiveInt(params.findingId)
+    try {
+      await Promise.all([
+        context.queryClient.ensureQueryData(projectQueryOptions(context.orgId, projectId)),
+        context.queryClient.ensureQueryData(
+          findingQueryOptions(context.orgId, projectId, findingId),
+        ),
+      ])
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) {
+        throw notFound()
+      }
+      throw error
+    }
+    return { projectId, findingId }
+  },
+  component: FindingDetailView,
+  notFoundComponent: NotFoundPage,
+})
+
 const orgSettingsRoute = createRoute({
   getParentRoute: () => orgLayoutRoute,
   path: '/settings',
@@ -250,6 +277,7 @@ const routeTree = rootRoute.addChildren([
     orgIndexRoute,
     orgProjectsRoute,
     projectFindingsRoute,
+    findingDetailRoute,
     orgSettingsRoute,
   ]),
 ])

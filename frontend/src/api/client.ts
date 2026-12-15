@@ -97,3 +97,24 @@ export function unwrap<T>(result: { data?: T; error?: unknown; response: Respons
   if (!result.response.ok) throw new ApiError(result.response.status, result.error)
   return result.data as T
 }
+
+/**
+ * Send a multipart/form-data POST request with CSRF protection and ApiError
+ * handling. Do not set Content-Type manually so fetch attaches the boundary.
+ */
+export async function postMultipart<T>(path: string, formData: FormData): Promise<T> {
+  await ensureCsrfCookie()
+  const headers = new Headers({ Accept: 'application/json' })
+  const token = readCookie(CSRF_COOKIE)
+  if (token) headers.set('X-CSRFToken', token)
+
+  const response = await globalThis.fetch(`${origin()}${path}`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers,
+    body: formData,
+  })
+  const payload: unknown = await response.json().catch(() => ({}))
+  if (!response.ok) throw new ApiError(response.status, payload)
+  return payload as T
+}

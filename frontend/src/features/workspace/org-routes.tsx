@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useParams, useSearch } from '@tanstack/react-router'
+import { findingQueryOptions } from '@/features/findings/api'
+import { FindingDetailPage } from '@/features/findings/finding-detail-page'
 import { FindingsPage } from '@/features/findings/findings-page'
 import { orgQueryOptions } from '@/features/organizations/api'
 import { OrgSettingsPage } from '@/features/organizations/org-settings-page'
@@ -50,6 +52,31 @@ export function ProjectFindingsView() {
       organization={organization}
       project={project}
       filters={search}
+    />
+  )
+}
+
+export function FindingDetailView() {
+  const {
+    orgId: rawOrgId,
+    projectId: rawProjectId,
+    findingId: rawFindingId,
+  } = useParams({
+    from: '/orgs/$orgId/projects/$projectId/findings/$findingId',
+  })
+  const orgId = Number.parseInt(rawOrgId, 10)
+  const projectId = Number.parseInt(rawProjectId, 10)
+  const findingId = Number.parseInt(rawFindingId, 10)
+  const { data: organization } = useQuery(orgQueryOptions(orgId))
+  const { data: project } = useQuery(projectQueryOptions(orgId, projectId))
+  const { data: finding } = useQuery(findingQueryOptions(orgId, projectId, findingId))
+  if (!organization || !project || !finding) return null
+  return (
+    <FindingDetailPage
+      key={`${organization.id}-${project.id}-${finding.id}`}
+      organization={organization}
+      project={project}
+      finding={finding}
     />
   )
 }

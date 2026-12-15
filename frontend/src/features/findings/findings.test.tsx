@@ -156,6 +156,8 @@ describe('Findings table and CVSS workflow', () => {
           assignee_email: null,
           created_by_name: ADA.full_name,
           created_by_email: ADA.email,
+          comment_count: 0,
+          evidence_count: 0,
           first_seen: '2026-12-15T00:00:00Z',
           last_seen: '2026-12-15T00:00:00Z',
           created_at: '2026-12-15T00:00:00Z',

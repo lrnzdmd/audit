@@ -748,6 +748,310 @@ paths:
               schema:
                 $ref: '#/components/schemas/Finding'
           description: ''
+  /api/orgs/{org_id}/projects/{project_id}/findings/{finding_id}/comments/:
+    get:
+      operationId: orgs_projects_findings_comments_list
+      description: Resolve organization, project, and finding in one chain; any mismatch
+        raises 404.
+      parameters:
+      - in: path
+        name: finding_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Comment'
+          description: ''
+    post:
+      operationId: orgs_projects_findings_comments_create
+      description: Resolve organization, project, and finding in one chain; any mismatch
+        raises 404.
+      parameters:
+      - in: path
+        name: finding_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CommentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CommentRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: ''
+  /api/orgs/{org_id}/projects/{project_id}/findings/{finding_id}/comments/{id}/:
+    patch:
+      operationId: orgs_projects_findings_comments_partial_update
+      description: Resolve organization, project, and finding in one chain; any mismatch
+        raises 404.
+      parameters:
+      - in: path
+        name: finding_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCommentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCommentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCommentRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: ''
+    delete:
+      operationId: orgs_projects_findings_comments_destroy
+      description: Resolve organization, project, and finding in one chain; any mismatch
+        raises 404.
+      parameters:
+      - in: path
+        name: finding_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/orgs/{org_id}/projects/{project_id}/findings/{finding_id}/evidence/:
+    get:
+      operationId: orgs_projects_findings_evidence_list
+      description: Resolve organization, project, and finding in one chain; any mismatch
+        raises 404.
+      parameters:
+      - in: path
+        name: finding_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Evidence'
+          description: ''
+    post:
+      operationId: orgs_projects_findings_evidence_create
+      description: Resolve organization, project, and finding in one chain; any mismatch
+        raises 404.
+      parameters:
+      - in: path
+        name: finding_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CreateEvidenceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CreateEvidenceRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateEvidenceRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evidence'
+          description: ''
+  /api/orgs/{org_id}/projects/{project_id}/findings/{finding_id}/evidence/{id}/:
+    delete:
+      operationId: orgs_projects_findings_evidence_destroy
+      description: Resolve organization, project, and finding in one chain; any mismatch
+        raises 404.
+      parameters:
+      - in: path
+        name: finding_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/orgs/{org_id}/projects/{project_id}/findings/{finding_id}/evidence/{id}/download/:
+    get:
+      operationId: orgs_projects_findings_evidence_download_retrieve
+      description: Stream an evidence attachment with strict anti-sniffing and sandbox
+        headers.
+      parameters:
+      - in: path
+        name: finding_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/orgs/{org_id}/projects/{project_id}/findings/{id}/:
     get:
       operationId: orgs_projects_findings_retrieve
@@ -871,6 +1175,141 @@ components:
           default: auditor
       required:
       - email
+    Comment:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        finding_id:
+          type: integer
+          readOnly: true
+        author_id:
+          type: integer
+          readOnly: true
+        author_name:
+          type: string
+          readOnly: true
+        author_email:
+          type: string
+          format: email
+          readOnly: true
+        body:
+          type: string
+          maxLength: 10000
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - author_email
+      - author_id
+      - author_name
+      - body
+      - created_at
+      - finding_id
+      - id
+      - updated_at
+    CommentRequest:
+      type: object
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 10000
+      required:
+      - body
+    CreateEvidenceRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          default: ''
+          maxLength: 150
+        file:
+          type: string
+          format: binary
+          writeOnly: true
+          nullable: true
+        snippet:
+          type: string
+          default: ''
+          maxLength: 50000
+    Evidence:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        finding_id:
+          type: integer
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/EvidenceKindEnum'
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        original_filename:
+          type: string
+          readOnly: true
+        content_type:
+          type: string
+          readOnly: true
+        file_size:
+          type: integer
+          readOnly: true
+        snippet:
+          type: string
+          readOnly: true
+        download_url:
+          type: string
+          nullable: true
+          readOnly: true
+        uploaded_by_id:
+          type: integer
+          nullable: true
+          readOnly: true
+        uploaded_by_name:
+          type: string
+          nullable: true
+          readOnly: true
+        uploaded_by_email:
+          type: string
+          format: email
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - content_type
+      - created_at
+      - download_url
+      - file_size
+      - finding_id
+      - id
+      - kind
+      - original_filename
+      - snippet
+      - title
+      - uploaded_by_email
+      - uploaded_by_id
+      - uploaded_by_name
+    EvidenceKindEnum:
+      enum:
+      - file
+      - snippet
+      type: string
+      description: |-
+        * `file` - File attachment
+        * `snippet` - Code / HTTP snippet
     Finding:
       type: object
       properties:
@@ -941,6 +1380,12 @@ components:
           format: email
           nullable: true
           readOnly: true
+        comment_count:
+          type: integer
+          readOnly: true
+        evidence_count:
+          type: integer
+          readOnly: true
         first_seen:
           type: string
           format: date-time
@@ -961,10 +1406,12 @@ components:
       - allowed_transitions
       - assignee_email
       - assignee_name
+      - comment_count
       - created_at
       - created_by_email
       - created_by_name
       - cvss_score
+      - evidence_count
       - fingerprint
       - first_seen
       - id
@@ -1236,6 +1683,13 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Finding'
+    PatchedCommentRequest:
+      type: object
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 10000
     PatchedFindingRequest:
       type: object
       properties:

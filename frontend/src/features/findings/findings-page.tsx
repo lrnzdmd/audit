@@ -5,6 +5,8 @@ import {
   ChevronLeft,
   ChevronRight,
   LoaderCircle,
+  MessageSquare,
+  Paperclip,
   Pencil,
   Plus,
   Search,
@@ -492,7 +494,17 @@ export function FindingsPage({
 
                       <td className="px-4 py-3.5 align-top">
                         <div className="space-y-1">
-                          <p className="font-medium text-foreground">{finding.title}</p>
+                          <Link
+                            to="/orgs/$orgId/projects/$projectId/findings/$findingId"
+                            params={{
+                              orgId: String(organization.id),
+                              projectId: String(project.id),
+                              findingId: String(finding.id),
+                            }}
+                            className="font-medium text-foreground transition-colors hover:text-aurora-3"
+                          >
+                            {finding.title}
+                          </Link>
                           <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground">
                             {finding.affected_component && (
                               <span className="rounded bg-white/[0.04] px-1.5 py-0.5 text-foreground/80">
@@ -502,6 +514,18 @@ export function FindingsPage({
                             <span>{CATEGORY_LABELS[finding.category ?? 'other']}</span>
                             <span>·</span>
                             <span>{SOURCE_LABELS[finding.source]}</span>
+                            {finding.comment_count > 0 && (
+                              <span className="inline-flex items-center gap-1 text-foreground/80">
+                                <MessageSquare className="size-3" aria-hidden="true" />
+                                {finding.comment_count}
+                              </span>
+                            )}
+                            {finding.evidence_count > 0 && (
+                              <span className="inline-flex items-center gap-1 text-foreground/80">
+                                <Paperclip className="size-3" aria-hidden="true" />
+                                {finding.evidence_count}
+                              </span>
+                            )}
                           </div>
                         </div>
                       </td>

@@ -13,7 +13,14 @@ import { Textarea } from '@/components/ui/textarea'
 import { FormAlert } from '@/features/auth/form-alert'
 import type { Membership } from '@/features/organizations/api'
 import { projectQueryKey, projectsQueryKey } from '@/features/projects/api'
-import { createFinding, type Finding, type FindingStatus, findingsQueryKey, updateFinding } from './api'
+import {
+  createFinding,
+  type Finding,
+  findingDetailQueryKey,
+  type FindingStatus,
+  findingsQueryKey,
+  updateFinding,
+} from './api'
 import {
   CATEGORY_LABELS,
   FINDING_CATEGORIES,
@@ -104,9 +111,12 @@ function FindingFormBody({
       }
       return createFinding(orgId, projectId, payload)
     },
-    onSuccess: async () => {
+    onSuccess: async (saved) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: findingsQueryKey(orgId, projectId) }),
+        queryClient.invalidateQueries({
+          queryKey: findingDetailQueryKey(orgId, projectId, saved.id),
+        }),
         queryClient.invalidateQueries({ queryKey: projectQueryKey(orgId, projectId) }),
         queryClient.invalidateQueries({ queryKey: projectsQueryKey(orgId) }),
       ])

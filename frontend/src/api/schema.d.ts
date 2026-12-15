@@ -327,6 +327,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/orgs/{org_id}/projects/{project_id}/findings/{finding_id}/comments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Resolve organization, project, and finding in one chain; any mismatch raises 404. */
+        get: operations["orgs_projects_findings_comments_list"];
+        put?: never;
+        /** @description Resolve organization, project, and finding in one chain; any mismatch raises 404. */
+        post: operations["orgs_projects_findings_comments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{org_id}/projects/{project_id}/findings/{finding_id}/comments/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Resolve organization, project, and finding in one chain; any mismatch raises 404. */
+        delete: operations["orgs_projects_findings_comments_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Resolve organization, project, and finding in one chain; any mismatch raises 404. */
+        patch: operations["orgs_projects_findings_comments_partial_update"];
+        trace?: never;
+    };
+    "/api/orgs/{org_id}/projects/{project_id}/findings/{finding_id}/evidence/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Resolve organization, project, and finding in one chain; any mismatch raises 404. */
+        get: operations["orgs_projects_findings_evidence_list"];
+        put?: never;
+        /** @description Resolve organization, project, and finding in one chain; any mismatch raises 404. */
+        post: operations["orgs_projects_findings_evidence_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{org_id}/projects/{project_id}/findings/{finding_id}/evidence/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Resolve organization, project, and finding in one chain; any mismatch raises 404. */
+        delete: operations["orgs_projects_findings_evidence_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{org_id}/projects/{project_id}/findings/{finding_id}/evidence/{id}/download/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Stream an evidence attachment with strict anti-sniffing and sandbox headers. */
+        get: operations["orgs_projects_findings_evidence_download_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/orgs/{org_id}/projects/{project_id}/findings/{id}/": {
         parameters: {
             query?: never;
@@ -368,6 +456,53 @@ export interface components {
             /** @default auditor */
             role: components["schemas"]["MembershipRoleEnum"];
         };
+        Comment: {
+            readonly id: number;
+            readonly finding_id: number;
+            readonly author_id: number;
+            readonly author_name: string;
+            /** Format: email */
+            readonly author_email: string;
+            body: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        CommentRequest: {
+            body: string;
+        };
+        CreateEvidenceRequest: {
+            /** @default  */
+            title: string;
+            /** Format: binary */
+            file?: string | null;
+            /** @default  */
+            snippet: string;
+        };
+        Evidence: {
+            readonly id: number;
+            readonly finding_id: number;
+            readonly kind: components["schemas"]["EvidenceKindEnum"];
+            readonly title: string;
+            readonly original_filename: string;
+            readonly content_type: string;
+            readonly file_size: number;
+            readonly snippet: string;
+            readonly download_url: string | null;
+            readonly uploaded_by_id: number | null;
+            readonly uploaded_by_name: string | null;
+            /** Format: email */
+            readonly uploaded_by_email: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `file` - File attachment
+         *     * `snippet` - Code / HTTP snippet
+         * @enum {string}
+         */
+        EvidenceKindEnum: "file" | "snippet";
         Finding: {
             readonly id: number;
             readonly project_id: number;
@@ -391,6 +526,8 @@ export interface components {
             readonly created_by_name: string | null;
             /** Format: email */
             readonly created_by_email: string | null;
+            readonly comment_count: number;
+            readonly evidence_count: number;
             /** Format: date-time */
             readonly first_seen: string;
             /** Format: date-time */
@@ -517,6 +654,9 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Finding"][];
+        };
+        PatchedCommentRequest: {
+            body?: string;
         };
         PatchedFindingRequest: {
             title?: string;
@@ -1165,6 +1305,210 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Finding"];
+                };
+            };
+        };
+    };
+    orgs_projects_findings_comments_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                finding_id: number;
+                org_id: number;
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comment"][];
+                };
+            };
+        };
+    };
+    orgs_projects_findings_comments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                finding_id: number;
+                org_id: number;
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CommentRequest"];
+                "multipart/form-data": components["schemas"]["CommentRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comment"];
+                };
+            };
+        };
+    };
+    orgs_projects_findings_comments_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                finding_id: number;
+                id: number;
+                org_id: number;
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    orgs_projects_findings_comments_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                finding_id: number;
+                id: number;
+                org_id: number;
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCommentRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCommentRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCommentRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comment"];
+                };
+            };
+        };
+    };
+    orgs_projects_findings_evidence_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                finding_id: number;
+                org_id: number;
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Evidence"][];
+                };
+            };
+        };
+    };
+    orgs_projects_findings_evidence_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                finding_id: number;
+                org_id: number;
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": components["schemas"]["CreateEvidenceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CreateEvidenceRequest"];
+                "application/json": components["schemas"]["CreateEvidenceRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Evidence"];
+                };
+            };
+        };
+    };
+    orgs_projects_findings_evidence_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                finding_id: number;
+                id: number;
+                org_id: number;
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    orgs_projects_findings_evidence_download_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                finding_id: number;
+                id: number;
+                org_id: number;
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
                 };
             };
         };

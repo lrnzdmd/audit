@@ -3,7 +3,7 @@
 A platform for managing web application security audits: record findings, import scanner results,
 track fixes through to verification, and generate the report for the client.
 
-> **Status: early development (phase 0 — foundations).** The roadmap is below.
+> **Status: Phase 1 MVP complete.** Manual security audits end-to-end (organizations, roles, projects, findings, server-side CVSS v3.1, comments, and verified evidence attachments). The roadmap is below.
 
 ## Stack
 
@@ -26,6 +26,12 @@ docker compose up --build
 - App: <http://localhost:5173>
 - API: <http://localhost:8000/api/> — health check at `/api/health/`
 - API docs (debug only): <http://localhost:8000/api/docs/>
+
+To populate repeatable demo organizations, projects, findings, comments, and evidence:
+
+```sh
+docker compose exec backend python manage.py seed_demo --superuser
+```
 
 ### Running checks locally
 
@@ -53,14 +59,17 @@ pre-commit install
 - **Session cookies, not tokens in `localStorage`.** The SPA and the API are served from the same origin;
   the session cookie is `HttpOnly`, so an XSS cannot read it. Unsafe requests carry Django's CSRF token.
 - **Deny by default.** Every API endpoint requires authentication unless it explicitly opts out.
+- **Strict tenant isolation (`404`, not `403`).** Every resource is scoped through the user's organization membership; cross-tenant requests receive `404 Not Found` so IDs cannot be enumerated.
+- **Authoritative server-side CVSS v3.1.** Clients submit the base vector; the server computes `cvss_score` per the FIRST v3.1 specification so scores cannot be forged.
+- **Verified, non-executable uploads & XSS-safe Markdown.** Evidence uploads are magic-byte inspected (HTML/SVG/executables rejected), stored under UUID filenames outside static routes, and served exclusively via authenticated endpoints with `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`, and a sandbox `Content-Security-Policy`. Markdown is rendered to React nodes without raw HTML passthrough and restricts links to `http`/`https`/`mailto`.
 - **Configuration from the environment only.** No secrets in the code; the app refuses to start without them.
 - **Nothing exposed that doesn't need to be.** In development only the frontend and API are published,
   and only on `127.0.0.1`; the database lives on the internal Docker network.
 
 ## Roadmap
 
-- [ ] **Phase 0 — Foundations**: project structure, Docker Compose, CI, pre-commit
-- [ ] **Phase 1 — MVP**: authentication, organizations and roles with tested isolation, projects,
+- [x] **Phase 0 — Foundations**: project structure, Docker Compose, CI, pre-commit
+- [x] **Phase 1 — MVP**: authentication, organizations and roles with tested isolation, projects,
       findings with filters, Markdown, comments and evidence attachments
 - [ ] **Phase 2 — V1**: scanner imports (pip-audit, npm audit, Bandit, Semgrep, nuclei) with deduplication,
       background jobs, dashboard, PDF reports, activity log, production deployment with a public demo
