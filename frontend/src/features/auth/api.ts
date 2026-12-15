@@ -3,7 +3,10 @@ import { api, type Schemas, unwrap } from '@/api/client'
 
 export type User = Schemas['User']
 export type LoginInput = Schemas['LoginRequest']
+export type LoginResponse = Schemas['LoginResponse']
 export type RegisterInput = Schemas['RegisterRequest']
+export type TotpSetup = Schemas['TOTPSetup']
+export type TotpConfirmResponse = Schemas['TOTPConfirmResponse']
 
 export const meQueryKey = ['auth', 'me'] as const
 
@@ -19,8 +22,24 @@ export const meQueryOptions = queryOptions({
   retry: false,
 })
 
-export async function login(input: LoginInput): Promise<User> {
+export async function login(input: LoginInput): Promise<LoginResponse> {
   return unwrap(await api.POST('/api/auth/login/', { body: input }))
+}
+
+export async function verifyTotpLogin(input: Schemas['TOTPVerifyRequest']): Promise<LoginResponse> {
+  return unwrap(await api.POST('/api/auth/totp/verify/', { body: input }))
+}
+
+export async function startTotpSetup(): Promise<TotpSetup> {
+  return unwrap(await api.POST('/api/auth/totp/setup/'))
+}
+
+export async function confirmTotpSetup(code: string): Promise<TotpConfirmResponse> {
+  return unwrap(await api.POST('/api/auth/totp/confirm/', { body: { code } }))
+}
+
+export async function disableTotp(password: string, code: string): Promise<void> {
+  unwrap(await api.POST('/api/auth/totp/disable/', { body: { password, code } }))
 }
 
 export async function register(input: RegisterInput): Promise<User> {

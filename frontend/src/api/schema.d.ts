@@ -97,6 +97,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/totp/confirm/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_totp_confirm_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/totp/disable/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_totp_disable_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/totp/setup/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_totp_setup_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/totp/verify/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Enforce CSRF even for anonymous requests.
+         *
+         *     DRF's SessionAuthentication only checks CSRF for authenticated users, which
+         *     leaves login and registration open to login-CSRF. These views check it always.
+         */
+        post: operations["auth_totp_verify_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health/": {
         parameters: {
             query?: never;
@@ -778,6 +848,11 @@ export interface components {
             email: string;
             password: string;
         };
+        LoginResponse: {
+            totp_required: boolean;
+            challenge?: string;
+            user?: components["schemas"]["User"];
+        };
         Membership: {
             readonly id: number;
             readonly user_id: number;
@@ -955,6 +1030,28 @@ export interface components {
          * @enum {string}
          */
         ScanImportToolEnum: "pip_audit" | "npm_audit" | "bandit" | "semgrep" | "nuclei";
+        TOTPCodeRequest: {
+            code: string;
+        };
+        TOTPConfirmResponse: {
+            recovery_codes: string[];
+        };
+        TOTPDisableRequest: {
+            password: string;
+            code: string;
+        };
+        TOTPSetup: {
+            secret: string;
+            otpauth_uri: string;
+            issuer: string;
+            /** Format: email */
+            account: string;
+        };
+        TOTPVerifyRequest: {
+            challenge: string;
+            code?: string;
+            recovery_code?: string;
+        };
         User: {
             readonly id: number;
             /** Format: email */
@@ -962,6 +1059,7 @@ export interface components {
             readonly full_name: string;
             /** Format: date-time */
             readonly date_joined: string;
+            readonly totp_enabled: boolean;
             readonly memberships: components["schemas"]["UserMembershipSummary"][];
         };
         UserMembershipSummary: {
@@ -1017,7 +1115,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["User"];
+                    "application/json": components["schemas"]["LoginResponse"];
                 };
             };
         };
@@ -1080,6 +1178,99 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["User"];
+                };
+            };
+        };
+    };
+    auth_totp_confirm_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TOTPCodeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TOTPCodeRequest"];
+                "multipart/form-data": components["schemas"]["TOTPCodeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TOTPConfirmResponse"];
+                };
+            };
+        };
+    };
+    auth_totp_disable_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TOTPDisableRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TOTPDisableRequest"];
+                "multipart/form-data": components["schemas"]["TOTPDisableRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    auth_totp_setup_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TOTPSetup"];
+                };
+            };
+        };
+    };
+    auth_totp_verify_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TOTPVerifyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TOTPVerifyRequest"];
+                "multipart/form-data": components["schemas"]["TOTPVerifyRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResponse"];
                 };
             };
         };

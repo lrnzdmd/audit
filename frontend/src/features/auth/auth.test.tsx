@@ -10,6 +10,7 @@ const ADA: User = {
   email: 'ada@example.com',
   full_name: 'Ada Lovelace',
   date_joined: '2026-12-15T00:00:00Z',
+  totp_enabled: false,
   memberships: [],
 }
 
@@ -98,7 +99,7 @@ describe('Authentication flows', () => {
       'POST /api/auth/login/': async (request) => {
         loginCsrfHeader = request.headers.get('X-CSRFToken')
         authenticated = true
-        return jsonResponse(ADA)
+        return jsonResponse({ totp_required: false, user: ADA })
       },
       'POST /api/auth/logout/': () => {
         authenticated = false
@@ -121,6 +122,47 @@ describe('Authentication flows', () => {
 
     expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
     expect(history.location.pathname).toBe('/login')
+  })
+
+  it('completes a two-factor challenge before opening a session', async () => {
+    const user = userEvent.setup()
+    let authenticated = false
+    let verifyBody: unknown
+
+    stubApi({
+      'GET /api/auth/me/': () =>
+        authenticated
+          ? jsonResponse({ ...ADA, totp_enabled: true })
+          : jsonResponse({ detail: 'Not authenticated' }, 403),
+      'POST /api/auth/login/': () =>
+        jsonResponse({ totp_required: true, challenge: 'signed-challenge' }),
+      'POST /api/auth/totp/verify/': async (request) => {
+        verifyBody = await request.json()
+        authenticated = true
+        return jsonResponse({ totp_required: false, user: { ...ADA, totp_enabled: true } })
+      },
+    })
+
+    const history = createMemoryHistory({ initialEntries: ['/login'] })
+    render(<App history={history} />)
+
+    await user.type(await screen.findByLabelText('Email'), 'ada@example.com')
+    await user.type(screen.getByLabelText('Password'), 'correct-horse-battery-staple')
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    expect(
+      await screen.findByRole('heading', { name: "Verify it's you" }),
+    ).toBeInTheDocument()
+    expect(history.location.pathname).toBe('/login')
+
+    await user.type(screen.getByLabelText('Authentication code'), '123456')
+    await user.click(screen.getByRole('button', { name: 'Verify code' }))
+
+    await waitFor(() => {
+      expect(history.location.pathname).toBe('/')
+    })
+    expect(await screen.findByText('ada@example.com')).toBeInTheDocument()
+    expect(verifyBody).toEqual({ challenge: 'signed-challenge', code: '123456' })
   })
 
   it('shows server error on invalid credentials and toggles password visibility', async () => {
@@ -212,7 +254,7 @@ describe('Authentication flows', () => {
 
     stubApi({
       'GET /api/auth/me/': () => jsonResponse({ detail: 'Not authenticated' }, 403),
-      'POST /api/auth/login/': () => jsonResponse(ADA),
+      'POST /api/auth/login/': () => jsonResponse({ totp_required: false, user: ADA }),
     })
 
     const history = createMemoryHistory({

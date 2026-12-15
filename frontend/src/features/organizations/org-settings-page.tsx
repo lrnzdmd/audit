@@ -20,6 +20,7 @@ import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { meQueryKey, meQueryOptions } from '@/features/auth/api'
+import { AccountSecurityCard } from '@/features/auth/account-security-card'
 import { FormAlert } from '@/features/auth/form-alert'
 import {
   addMember,
@@ -434,6 +435,8 @@ export function OrgSettingsPage({ organization }: { organization: Organization }
           )}
         </form>
       </section>
+
+      <AccountSecurityCard />
 
       {/* Danger Zone */}
       {isOwner && (

@@ -13,6 +13,7 @@ const ADA: User = {
   email: 'ada@example.com',
   full_name: 'Ada Lovelace',
   date_joined: '2026-12-15T00:00:00Z',
+  totp_enabled: false,
   memberships: [],
 }
 
