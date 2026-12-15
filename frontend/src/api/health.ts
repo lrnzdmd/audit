@@ -1,10 +1,18 @@
-import { apiFetch } from './client'
+import { queryOptions } from '@tanstack/react-query'
+import { api } from './client'
 
-export type Health = {
-  status: 'ok' | 'error'
-  database: 'ok' | 'unreachable'
-}
+export type SystemStatus = 'operational' | 'degraded' | 'offline'
 
-export function getHealth(): Promise<Health> {
-  return apiFetch<Health>('/health/')
-}
+export const healthQueryOptions = queryOptions({
+  queryKey: ['health'],
+  queryFn: async (): Promise<SystemStatus> => {
+    try {
+      const { response } = await api.GET('/api/health/')
+      return response.ok ? 'operational' : 'degraded'
+    } catch {
+      return 'offline'
+    }
+  },
+  refetchInterval: 60_000,
+  retry: false,
+})
