@@ -3,7 +3,10 @@
 A platform for managing web application security audits: record findings, import scanner results,
 track fixes through to verification, and generate the report for the client.
 
-> **Status: Phase 1 MVP complete.** Manual security audits end-to-end (organizations, roles, projects, findings, server-side CVSS v3.1, comments, and verified evidence attachments). The roadmap is below.
+> **Status: Phase 2 in progress.** Phase 1 MVP is complete (organizations, roles, projects,
+> findings, server-side CVSS v3.1, comments, and verified evidence attachments). Scanner ingestion,
+> the organization activity log, and the security analytics dashboard are now in place; PDF reports
+> and production deployment remain.
 
 ## Stack
 
@@ -71,6 +74,11 @@ pre-commit install
 - [x] **Phase 0 — Foundations**: project structure, Docker Compose, CI, pre-commit
 - [x] **Phase 1 — MVP**: authentication, organizations and roles with tested isolation, projects,
       findings with filters, Markdown, comments and evidence attachments
-- [ ] **Phase 2 — V1**: scanner imports (pip-audit, npm audit, Bandit, Semgrep, nuclei) with deduplication,
-      background jobs, dashboard, PDF reports, activity log, production deployment with a public demo
+- [ ] **Phase 2 — V1**:
+  - [x] scanner imports (pip-audit, npm audit, Bandit, Semgrep, nuclei) with deduplication and
+        background jobs
+  - [x] activity log with signal-driven audit trail
+  - [x] organization analytics dashboard
+  - [ ] PDF reports
+  - [ ] production deployment with a public demo
 - [ ] **Phase 3 — Extras**: real-time updates, TOTP 2FA, client portal, self-audit in `SECURITY.md`
