@@ -250,6 +250,80 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/orgs/{org_id}/activity/:
+    get:
+      operationId: orgs_activity_list
+      description: |-
+        Resolve and enforce organization membership before any handler runs.
+
+        Every tenant-scoped view inherits this mixin. Authenticated users who do not
+        belong to the requested organization receive 404 Not Found rather than 403, so
+        organization IDs and nested resources cannot be enumerated across tenants.
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: project_id
+        schema:
+          type: integer
+        description: Filter activity entries by project ID.
+      - in: query
+        name: verb
+        schema:
+          type: string
+        description: Filter activity entries by event verb (e.g. 'finding.status_changed').
+      tags:
+      - orgs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedActivityLogList'
+          description: ''
+  /api/orgs/{org_id}/analytics/:
+    get:
+      operationId: orgs_analytics_retrieve
+      description: |-
+        Resolve and enforce organization membership before any handler runs.
+
+        Every tenant-scoped view inherits this mixin. Authenticated users who do not
+        belong to the requested organization receive 404 Not Found rather than 403, so
+        organization IDs and nested resources cannot be enumerated across tenants.
+      parameters:
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsOverview'
+          description: ''
   /api/orgs/{org_id}/members/:
     get:
       operationId: orgs_members_list
@@ -1292,6 +1366,69 @@ paths:
           description: No response body
 components:
   schemas:
+    ActivityLog:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        organization_id:
+          type: integer
+          readOnly: true
+        project_id:
+          type: integer
+          nullable: true
+          readOnly: true
+        project_name:
+          type: string
+          nullable: true
+          readOnly: true
+        actor_id:
+          type: integer
+          nullable: true
+          readOnly: true
+        actor_name:
+          type: string
+          nullable: true
+          readOnly: true
+        actor_email:
+          type: string
+          format: email
+          nullable: true
+          readOnly: true
+        verb:
+          type: string
+          readOnly: true
+        target_type:
+          type: string
+          readOnly: true
+        target_id:
+          type: integer
+          readOnly: true
+          nullable: true
+        target_label:
+          type: string
+          readOnly: true
+        changes:
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - actor_email
+      - actor_id
+      - actor_name
+      - changes
+      - created_at
+      - id
+      - organization_id
+      - project_id
+      - project_name
+      - target_id
+      - target_label
+      - target_type
+      - verb
     AddMemberRequest:
       type: object
       properties:
@@ -1306,6 +1443,102 @@ components:
           default: auditor
       required:
       - email
+    AnalyticsOverview:
+      type: object
+      properties:
+        project_count:
+          type: integer
+        active_project_count:
+          type: integer
+        finding_count:
+          type: integer
+        open_finding_count:
+          type: integer
+        resolved_finding_count:
+          type: integer
+        critical_finding_count:
+          type: integer
+        high_finding_count:
+          type: integer
+        average_cvss:
+          type: number
+          format: double
+          nullable: true
+        severity_counts:
+          type: array
+          items:
+            $ref: '#/components/schemas/BreakdownItem'
+        status_counts:
+          type: array
+          items:
+            $ref: '#/components/schemas/BreakdownItem'
+        category_counts:
+          type: array
+          items:
+            $ref: '#/components/schemas/BreakdownItem'
+        source_counts:
+          type: array
+          items:
+            $ref: '#/components/schemas/BreakdownItem'
+        projects:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnalyticsProject'
+      required:
+      - active_project_count
+      - average_cvss
+      - category_counts
+      - critical_finding_count
+      - finding_count
+      - high_finding_count
+      - open_finding_count
+      - project_count
+      - projects
+      - resolved_finding_count
+      - severity_counts
+      - source_counts
+      - status_counts
+    AnalyticsProject:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        client_name:
+          type: string
+        status:
+          type: string
+        total_findings:
+          type: integer
+        open_findings:
+          type: integer
+        critical_findings:
+          type: integer
+        high_findings:
+          type: integer
+      required:
+      - client_name
+      - critical_findings
+      - high_findings
+      - id
+      - name
+      - open_findings
+      - status
+      - total_findings
+    BreakdownItem:
+      type: object
+      properties:
+        key:
+          type: string
+        title:
+          type: string
+        count:
+          type: integer
+      required:
+      - count
+      - key
+      - title
     Comment:
       type: object
       properties:
@@ -1807,6 +2040,25 @@ components:
             maxLength: 0
       required:
       - name
+    PaginatedActivityLogList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActivityLog'
     PaginatedFindingList:
       type: object
       required:
@@ -2145,10 +2397,16 @@ components:
       enum:
       - pip_audit
       - npm_audit
+      - bandit
+      - semgrep
+      - nuclei
       type: string
       description: |-
         * `pip_audit` - pip-audit
         * `npm_audit` - npm audit
+        * `bandit` - Bandit
+        * `semgrep` - Semgrep
+        * `nuclei` - nuclei
     User:
       type: object
       properties:

@@ -21,6 +21,9 @@ class ScanImport(models.Model):
     class Tool(models.TextChoices):
         PIP_AUDIT = "pip_audit", "pip-audit"
         NPM_AUDIT = "npm_audit", "npm audit"
+        BANDIT = "bandit", "Bandit"
+        SEMGREP = "semgrep", "Semgrep"
+        NUCLEI = "nuclei", "nuclei"
 
     class Status(models.TextChoices):
         PENDING = "pending", "Pending"

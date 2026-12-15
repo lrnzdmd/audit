@@ -9,7 +9,7 @@ from django.utils import timezone
 from apps.findings.models import Finding
 
 from .models import ScanImport
-from .parsers import ParsedFinding, ScanParseError, load_bounded_json, parse_tool_payload
+from .parsers import ParsedFinding, ScanParseError, load_and_parse_scan
 
 logger = logging.getLogger(__name__)
 
@@ -66,15 +66,12 @@ def execute_scan_import(scan_import_id: int) -> None:
         with scan_import.file.open("rb") as handle:
             raw_bytes = handle.read(settings.SCAN_IMPORT_MAX_BYTES + 1)
 
-        payload = load_bounded_json(
-            raw_bytes,
-            max_bytes=settings.SCAN_IMPORT_MAX_BYTES,
-            max_depth=settings.SCAN_IMPORT_MAX_JSON_DEPTH,
-        )
         parsed = _deduplicate_parsed(
-            parse_tool_payload(
-                scan_import.tool,
-                payload,
+            load_and_parse_scan(
+                tool=scan_import.tool,
+                raw_bytes=raw_bytes,
+                max_bytes=settings.SCAN_IMPORT_MAX_BYTES,
+                max_depth=settings.SCAN_IMPORT_MAX_JSON_DEPTH,
                 max_findings=settings.SCAN_IMPORT_MAX_FINDINGS,
             )
         )

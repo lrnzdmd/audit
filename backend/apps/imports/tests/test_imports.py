@@ -11,6 +11,7 @@ from pytest_django.fixtures import DjangoCaptureOnCommitCallbacks, Settings
 from rest_framework.test import APIClient
 
 from apps.accounts.models import User
+from apps.activity.models import ActivityLog
 from apps.findings.models import Finding
 from apps.imports.models import ScanImport
 from apps.organizations.models import Membership, Organization
@@ -330,6 +331,7 @@ def test_malformed_or_deep_json_marks_import_failed_without_crashing_worker(
     assert job.status == ScanImport.Status.FAILED
     assert expected_error_substring in job.error_message
     assert not Finding.objects.filter(project=project).exists()
+    assert ActivityLog.objects.filter(verb="import.failed").exists()
 
 
 def test_oversized_scan_upload_is_rejected_upfront(
@@ -410,3 +412,124 @@ def test_cross_org_and_cross_project_isolation_on_imports(
     assert auditor_client.delete(detail_url).status_code == 403
     assert owner_client.delete(detail_url).status_code == 204
     assert not stored_path.exists()
+
+
+# --- Bandit / Semgrep / nuclei imports ------------------------------------------
+
+
+def test_bandit_semgrep_and_nuclei_imports_create_and_deduplicate_findings(
+    setup_project: tuple[User, User, Organization, Project],
+    auth_client: Callable[[User], APIClient],
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    owner, _auditor, org, project = setup_project
+    client = auth_client(owner)
+
+    bandit_payload = json.dumps(
+        {
+            "results": [
+                {
+                    "test_id": "B608",
+                    "test_name": "hardcoded_sql_expressions",
+                    "issue_text": "Possible SQL injection.",
+                    "filename": "./src/db.py",
+                    "line_number": 10,
+                    "issue_severity": "high",
+                    "issue_confidence": "HIGH",
+                    "issue_cwe": {"id": 89},
+                }
+            ]
+        }
+    ).encode()
+    semgrep_payload = json.dumps(
+        {
+            "results": [
+                {
+                    "check_id": "python.xss",
+                    "path": "src/views.py",
+                    "start": {"line": 3},
+                    "extra": {
+                        "message": "Reflected XSS.",
+                        "severity": "warning",
+                        "metadata": {"cwe": ["CWE-79"]},
+                    },
+                }
+            ]
+        }
+    ).encode()
+    nuclei_payload = json.dumps(
+        {
+            "template-id": "tech-detect",
+            "info": {
+                "name": "Technology detection",
+                "severity": "info",
+                "classification": {"cwe-id": ["CWE-200"]},
+            },
+            "matched-at": "https://app.example.test/login?next=/admin",
+        }
+    ).encode()
+
+    cases = [
+        (ScanImport.Tool.BANDIT, bandit_payload, Finding.Severity.HIGH),
+        (ScanImport.Tool.SEMGREP, semgrep_payload, Finding.Severity.MEDIUM),
+        (ScanImport.Tool.NUCLEI, nuclei_payload, Finding.Severity.INFO),
+    ]
+    for tool, payload, expected_severity in cases:
+        response = _upload_scan(
+            client,
+            django_capture_on_commit_callbacks,
+            org_id=org.id,
+            project_id=project.id,
+            tool=tool,
+            payload=payload,
+            filename=f"{tool}.json",
+        )
+        assert response.status_code == 202
+        job = ScanImport.objects.get(pk=response.json()["id"])
+        assert job.status == ScanImport.Status.DONE
+        assert job.created_count == 1
+        finding = Finding.objects.get(project=project, source=tool)
+        assert finding.severity == expected_severity
+
+    # Re-importing every report is idempotent and keeps fingerprints stable.
+    for tool, payload, _severity in cases:
+        response = _upload_scan(
+            client,
+            django_capture_on_commit_callbacks,
+            org_id=org.id,
+            project_id=project.id,
+            tool=tool,
+            payload=payload,
+            filename=f"{tool}-again.json",
+        )
+        job = ScanImport.objects.get(pk=response.json()["id"])
+        assert (job.created_count, job.updated_count, job.unchanged_count) == (0, 0, 1)
+
+    assert Finding.objects.filter(project=project).count() == 3
+    assert ActivityLog.objects.filter(verb="import.completed").count() == 6
+
+
+def test_nuclei_jsonl_upload_is_supported(
+    setup_project: tuple[User, User, Organization, Project],
+    auth_client: Callable[[User], APIClient],
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    owner, _auditor, org, project = setup_project
+    client = auth_client(owner)
+    jsonl_payload = (
+        b'{"template-id":"exposed-panel","info":{"name":"Exposed panel",'
+        b'"severity":"medium"},"matched-at":"https://app.example.test/admin"}\n'
+    )
+    response = _upload_scan(
+        client,
+        django_capture_on_commit_callbacks,
+        org_id=org.id,
+        project_id=project.id,
+        tool=ScanImport.Tool.NUCLEI,
+        payload=jsonl_payload,
+        filename="nuclei.jsonl",
+    )
+    assert response.status_code == 202
+    job = ScanImport.objects.get(pk=response.json()["id"])
+    assert job.status == ScanImport.Status.DONE
+    assert job.created_count == 1
