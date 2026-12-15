@@ -11,6 +11,7 @@ import {
   Pencil,
   Plus,
   Search,
+  Share2,
   ShieldAlert,
   Trash2,
   UserRound,
@@ -25,6 +26,7 @@ import { Select } from '@/components/ui/select'
 import { FormAlert } from '@/features/auth/form-alert'
 import { type Organization, orgMembersQueryOptions } from '@/features/organizations/api'
 import { type Project, projectQueryKey, projectsQueryKey } from '@/features/projects/api'
+import { ClientShareDialog } from '@/features/portal/share-dialog'
 import { ProjectNav } from '@/features/projects/project-nav'
 import { cn } from '@/lib/utils'
 import {
@@ -69,6 +71,7 @@ export function FindingsPage({
   const isOwner = organization.role === 'owner'
 
   const [modalOpen, setModalOpen] = useState(false)
+  const [shareOpen, setShareOpen] = useState(false)
   const [editingFinding, setEditingFinding] = useState<Finding | null>(null)
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null)
   const [actionError, setActionError] = useState<string | undefined>()
@@ -195,6 +198,18 @@ export function FindingsPage({
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            {isOwner && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShareOpen(true)}
+                className="h-10 rounded-xl px-4 font-medium"
+              >
+                <Share2 className="size-4" aria-hidden="true" />
+                <span>Client link</span>
+              </Button>
+            )}
+
             <a
               href={`/api/orgs/${organization.id}/projects/${project.id}/report/`}
               download
@@ -675,6 +690,14 @@ export function FindingsPage({
           )}
         </div>
       )}
+
+      <ClientShareDialog
+        orgId={organization.id}
+        projectId={project.id}
+        projectName={project.name}
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+      />
 
       <FindingFormModal
         orgId={organization.id}

@@ -11,6 +11,7 @@ import { ApiError } from '@/api/client'
 import { NotFoundPage, RootLayout, RouteErrorPage } from '@/components/layout/root-layout'
 import { meQueryOptions, safeRedirect } from '@/features/auth/api'
 import { LoginPage } from '@/features/auth/login-page'
+import { PortalPage } from '@/features/portal/portal-page'
 import { RegisterPage } from '@/features/auth/register-page'
 import {
   type FindingCategory,
@@ -124,6 +125,12 @@ const registerRoute = createRoute({
     }
   },
   component: RegisterPage,
+})
+
+const portalRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/portal/$token',
+  component: PortalPage,
 })
 
 const orgLayoutRoute = createRoute({
@@ -327,6 +334,7 @@ const routeTree = rootRoute.addChildren([
   indexRoute,
   loginRoute,
   registerRoute,
+  portalRoute,
   orgLayoutRoute.addChildren([
     orgIndexRoute,
     orgDashboardRoute,

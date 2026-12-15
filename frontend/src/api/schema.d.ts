@@ -631,6 +631,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/orgs/{org_id}/projects/{project_id}/shares/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Owners create and list read-only client links for one project. */
+        get: operations["orgs_projects_shares_list"];
+        put?: never;
+        /** @description Create a read-only client link. The token is returned once and cannot be retrieved again. */
+        post: operations["orgs_projects_shares_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{org_id}/projects/{project_id}/shares/{share_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Revoke a client link; the token stops resolving immediately. */
+        get: operations["orgs_projects_shares_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description Revoke a client link; the token stops resolving immediately. */
+        delete: operations["orgs_projects_shares_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/{token}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Read-only project summary for a client link. */
+        get: operations["portal_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/{token}/report/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Render the same PDF report available in the workspace. */
+        get: operations["portal_report_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -689,6 +759,26 @@ export interface components {
             title: string;
             count: number;
         };
+        ClientShare: {
+            readonly id: number;
+            readonly label: string;
+            /** Format: date-time */
+            readonly expires_at: string | null;
+            /** Format: date-time */
+            readonly last_accessed_at: string | null;
+            readonly access_count: number;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        ClientShareCreated: {
+            id: number;
+            label: string;
+            token: string;
+            /** Format: date-time */
+            expires_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+        };
         Comment: {
             readonly id: number;
             readonly finding_id: number;
@@ -704,6 +794,11 @@ export interface components {
         };
         CommentRequest: {
             body: string;
+        };
+        CreateClientShareRequest: {
+            /** @default  */
+            label: string;
+            expires_in_days?: number | null;
         };
         CreateEvidenceRequest: {
             /** @default  */
@@ -942,6 +1037,43 @@ export interface components {
         };
         PatchedUpdateMemberRequest: {
             role?: components["schemas"]["MembershipRoleEnum"];
+        };
+        /**
+         * @description Client-facing finding fields.
+         *
+         *     Internal artifacts (assignees, comments, evidence, scanner fingerprints)
+         *     are deliberately omitted.
+         */
+        PortalFinding: {
+            readonly id: number;
+            readonly title: string;
+            readonly description: string;
+            readonly severity: components["schemas"]["FindingSeverityEnum"];
+            /** Format: double */
+            readonly cvss_score: number | null;
+            readonly status: components["schemas"]["FindingStatusEnum"];
+            readonly category: components["schemas"]["FindingCategoryEnum"];
+            readonly affected_component: string;
+            readonly recommendation: string;
+            /** Format: date-time */
+            readonly first_seen: string;
+            /** Format: date-time */
+            readonly last_seen: string;
+        };
+        PortalProject: {
+            id: number;
+            name: string;
+            client_name: string;
+            description: string;
+            status: string;
+            /** Format: date */
+            start_date: string | null;
+            /** Format: date */
+            end_date: string | null;
+            organization_name: string;
+            /** Format: date-time */
+            generated_at: string;
+            readonly findings: components["schemas"]["PortalFinding"][];
         };
         Project: {
             readonly id: number;
@@ -2152,6 +2284,143 @@ export interface operations {
             path: {
                 org_id: number;
                 project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    orgs_projects_shares_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: number;
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientShare"][];
+                };
+            };
+        };
+    };
+    orgs_projects_shares_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: number;
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateClientShareRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CreateClientShareRequest"];
+                "multipart/form-data": components["schemas"]["CreateClientShareRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientShareCreated"];
+                };
+            };
+        };
+    };
+    orgs_projects_shares_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: number;
+                project_id: number;
+                share_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientShare"];
+                };
+            };
+        };
+    };
+    orgs_projects_shares_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: number;
+                project_id: number;
+                share_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    portal_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalProject"];
+                };
+            };
+        };
+    };
+    portal_report_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
             };
             cookie?: never;
         };

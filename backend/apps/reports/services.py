@@ -7,6 +7,7 @@ from decimal import Decimal
 from io import BytesIO
 from typing import Any
 
+from django.db.models import Case, Count, F, IntegerField, QuerySet, Value, When
 from django.utils import timezone
 from reportlab.lib import colors
 from reportlab.lib.colors import HexColor
@@ -26,6 +27,31 @@ from reportlab.platypus import (
 
 from apps.findings.models import Finding
 from apps.projects.models import Project
+
+_SEVERITY_RANK = Case(
+    When(severity=Finding.Severity.CRITICAL, then=Value(5)),
+    When(severity=Finding.Severity.HIGH, then=Value(4)),
+    When(severity=Finding.Severity.MEDIUM, then=Value(3)),
+    When(severity=Finding.Severity.LOW, then=Value(2)),
+    When(severity=Finding.Severity.INFO, then=Value(1)),
+    default=Value(0),
+    output_field=IntegerField(),
+)
+
+
+def findings_for_report(project: Project) -> QuerySet[Finding]:
+    """Findings ordered for a report, regardless of whether it is PDF or JSON."""
+    return (
+        Finding.objects.filter(project=project)
+        .select_related("assignee", "created_by")
+        .annotate(
+            severity_rank=_SEVERITY_RANK,
+            comment_count=Count("comments", distinct=True),
+            evidence_count=Count("evidence_items", distinct=True),
+        )
+        .order_by("-severity_rank", F("cvss_score").desc(nulls_last=True), "created_at", "id")
+    )
+
 
 PAGE_WIDTH, PAGE_HEIGHT = A4
 MARGIN = 18 * mm

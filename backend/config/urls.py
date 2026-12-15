@@ -22,6 +22,11 @@ urlpatterns = [
         include("apps.reports.urls"),
     ),
     path(
+        "api/orgs/<int:org_id>/projects/<int:project_id>/shares/",
+        include("apps.portal.urls"),
+    ),
+    path("api/portal/", include("apps.portal.portal_urls")),
+    path(
         "api/orgs/<int:org_id>/activity/",
         include("apps.activity.urls"),
     ),

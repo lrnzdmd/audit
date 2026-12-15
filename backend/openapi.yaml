@@ -1486,6 +1486,171 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/orgs/{org_id}/projects/{project_id}/shares/:
+    get:
+      operationId: orgs_projects_shares_list
+      description: Owners create and list read-only client links for one project.
+      parameters:
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClientShare'
+          description: ''
+    post:
+      operationId: orgs_projects_shares_create
+      description: Create a read-only client link. The token is returned once and
+        cannot be retrieved again.
+      parameters:
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateClientShareRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CreateClientShareRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CreateClientShareRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientShareCreated'
+          description: ''
+  /api/orgs/{org_id}/projects/{project_id}/shares/{share_id}/:
+    get:
+      operationId: orgs_projects_shares_retrieve
+      description: Revoke a client link; the token stops resolving immediately.
+      parameters:
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: share_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientShare'
+          description: ''
+    delete:
+      operationId: orgs_projects_shares_destroy
+      description: Revoke a client link; the token stops resolving immediately.
+      parameters:
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: share_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/portal/{token}/:
+    get:
+      operationId: portal_retrieve
+      description: Read-only project summary for a client link.
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - portal
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalProject'
+          description: ''
+  /api/portal/{token}/report/:
+    get:
+      operationId: portal_report_retrieve
+      description: Render the same PDF report available in the workspace.
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - portal
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
 components:
   schemas:
     ActivityLog:
@@ -1661,6 +1826,61 @@ components:
       - count
       - key
       - title
+    ClientShare:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        label:
+          type: string
+          readOnly: true
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        last_accessed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        access_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - access_count
+      - created_at
+      - expires_at
+      - id
+      - label
+      - last_accessed_at
+    ClientShareCreated:
+      type: object
+      properties:
+        id:
+          type: integer
+        label:
+          type: string
+        token:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - expires_at
+      - id
+      - label
+      - token
     Comment:
       type: object
       properties:
@@ -1709,6 +1929,18 @@ components:
           maxLength: 10000
       required:
       - body
+    CreateClientShareRequest:
+      type: object
+      properties:
+        label:
+          type: string
+          default: ''
+          maxLength: 120
+        expires_in_days:
+          type: integer
+          maximum: 365
+          minimum: 1
+          nullable: true
     CreateEvidenceRequest:
       type: object
       properties:
@@ -2294,6 +2526,112 @@ components:
       properties:
         role:
           $ref: '#/components/schemas/MembershipRoleEnum'
+    PortalFinding:
+      type: object
+      description: |-
+        Client-facing finding fields.
+
+        Internal artifacts (assignees, comments, evidence, scanner fingerprints)
+        are deliberately omitted.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        severity:
+          allOf:
+          - $ref: '#/components/schemas/FindingSeverityEnum'
+          readOnly: true
+        cvss_score:
+          type: number
+          format: double
+          maximum: 100
+          minimum: -100
+          exclusiveMaximum: true
+          exclusiveMinimum: true
+          readOnly: true
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/FindingStatusEnum'
+          readOnly: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/FindingCategoryEnum'
+          readOnly: true
+        affected_component:
+          type: string
+          readOnly: true
+        recommendation:
+          type: string
+          readOnly: true
+        first_seen:
+          type: string
+          format: date-time
+          readOnly: true
+        last_seen:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - affected_component
+      - category
+      - cvss_score
+      - description
+      - first_seen
+      - id
+      - last_seen
+      - recommendation
+      - severity
+      - status
+      - title
+    PortalProject:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        client_name:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+        start_date:
+          type: string
+          format: date
+          nullable: true
+        end_date:
+          type: string
+          format: date
+          nullable: true
+        organization_name:
+          type: string
+        generated_at:
+          type: string
+          format: date-time
+        findings:
+          type: array
+          items:
+            $ref: '#/components/schemas/PortalFinding'
+          readOnly: true
+      required:
+      - client_name
+      - description
+      - end_date
+      - findings
+      - generated_at
+      - id
+      - name
+      - organization_name
+      - start_date
+      - status
     Project:
       type: object
       properties:

@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "apps.activity",
     "apps.analytics",
     "apps.reports",
+    "apps.portal",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -188,6 +189,7 @@ REST_FRAMEWORK = {
         "register": env("THROTTLE_REGISTER", "5/hour"),
         "totp": env("THROTTLE_TOTP", "10/min"),
         "totp_setup": env("THROTTLE_TOTP_SETUP", "5/hour"),
+        "portal": env("THROTTLE_PORTAL", "120/min"),
     },
     # Number of trusted reverse proxies in front of Django: used to read the
     # client IP from X-Forwarded-For. 0 = use REMOTE_ADDR, never trust the header.
