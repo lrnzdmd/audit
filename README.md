@@ -127,6 +127,11 @@ pre-commit install
 - **Nothing exposed that doesn't need to be.** In development only the frontend and API are published,
   and only on `127.0.0.1`; the database lives on the internal Docker network.
 
+## Security
+
+The security model, reporting process, self-audit results, and a self-hosting checklist live in
+[`SECURITY.md`](SECURITY.md). Report vulnerabilities privately rather than in a public issue.
+
 ## Roadmap
 
 - [x] **Phase 0 — Foundations**: project structure, Docker Compose, CI, pre-commit
@@ -143,6 +148,6 @@ pre-commit install
     - [ ] deploy the public demo
 - [ ] **Phase 3 — Extras**:
   - [x] TOTP two-factor authentication with recovery codes
+  - [x] self-audit and vulnerability policy in `SECURITY.md`
   - [ ] real-time updates
   - [ ] client portal
-  - [ ] self-audit in `SECURITY.md`
