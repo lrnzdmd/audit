@@ -5,6 +5,8 @@ import {
   Check,
   ChevronDown,
   FolderKanban,
+  History,
+  LayoutDashboard,
   LoaderCircle,
   LogOut,
   Plus,
@@ -72,6 +74,8 @@ export function WorkspaceShell({ activeOrg }: { activeOrg: Organization }) {
   if (!user) return null
 
   const orgIdParam = String(activeOrg.id)
+  const isOverviewTab = pathname === `/orgs/${activeOrg.id}/overview`
+  const isActivityTab = pathname === `/orgs/${activeOrg.id}/activity`
   const isProjectsTab = pathname.includes('/projects')
   const isSettingsTab = pathname.endsWith('/settings')
 
@@ -215,6 +219,21 @@ export function WorkspaceShell({ activeOrg }: { activeOrg: Organization }) {
             className="mx-auto flex max-w-5xl items-center gap-1 px-5 sm:px-8"
           >
             <Link
+              to="/orgs/$orgId/overview"
+              params={{ orgId: orgIdParam }}
+              className={cn(
+                'relative inline-flex items-center gap-2 px-3 py-3 text-sm font-medium transition-colors',
+                isOverviewTab ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
+              )}
+            >
+              <LayoutDashboard className="size-4" aria-hidden="true" />
+              <span>Overview</span>
+              {isOverviewTab && (
+                <span className="absolute right-3 bottom-0 left-3 h-0.5 rounded-full bg-[linear-gradient(90deg,var(--aurora-1),var(--aurora-3))]" />
+              )}
+            </Link>
+
+            <Link
               to="/orgs/$orgId/projects"
               params={{ orgId: orgIdParam }}
               className={cn(
@@ -225,6 +244,21 @@ export function WorkspaceShell({ activeOrg }: { activeOrg: Organization }) {
               <FolderKanban className="size-4" aria-hidden="true" />
               <span>Projects</span>
               {isProjectsTab && (
+                <span className="absolute right-3 bottom-0 left-3 h-0.5 rounded-full bg-[linear-gradient(90deg,var(--aurora-1),var(--aurora-3))]" />
+              )}
+            </Link>
+
+            <Link
+              to="/orgs/$orgId/activity"
+              params={{ orgId: orgIdParam }}
+              className={cn(
+                'relative inline-flex items-center gap-2 px-3 py-3 text-sm font-medium transition-colors',
+                isActivityTab ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
+              )}
+            >
+              <History className="size-4" aria-hidden="true" />
+              <span>Activity</span>
+              {isActivityTab && (
                 <span className="absolute right-3 bottom-0 left-3 h-0.5 rounded-full bg-[linear-gradient(90deg,var(--aurora-1),var(--aurora-3))]" />
               )}
             </Link>

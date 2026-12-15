@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useParams, useSearch } from '@tanstack/react-router'
+import { ActivityPage } from '@/features/activity/activity-page'
+import { DashboardPage } from '@/features/analytics/dashboard-page'
 import { findingQueryOptions } from '@/features/findings/api'
 import { FindingDetailPage } from '@/features/findings/finding-detail-page'
 import { FindingsPage } from '@/features/findings/findings-page'
@@ -20,6 +22,20 @@ export function OrgLayoutView() {
   const { data: organization } = useQuery(orgQueryOptions(orgId))
   if (!organization) return null
   return <WorkspaceShell activeOrg={organization} />
+}
+
+export function OrgDashboardView() {
+  const orgId = useOrgId()
+  const { data: organization } = useQuery(orgQueryOptions(orgId))
+  if (!organization) return null
+  return <DashboardPage key={organization.id} organization={organization} />
+}
+
+export function OrgActivityView() {
+  const orgId = useOrgId()
+  const { data: organization } = useQuery(orgQueryOptions(orgId))
+  if (!organization) return null
+  return <ActivityPage key={organization.id} organization={organization} />
 }
 
 export function OrgProjectsView() {
@@ -93,6 +109,24 @@ export function ProjectImportsView() {
   if (!organization || !project) return null
   return (
     <ImportsPage
+      key={`${organization.id}-${project.id}`}
+      organization={organization}
+      project={project}
+    />
+  )
+}
+
+export function ProjectActivityView() {
+  const { orgId: rawOrgId, projectId: rawProjectId } = useParams({
+    from: '/orgs/$orgId/projects/$projectId/activity',
+  })
+  const orgId = Number.parseInt(rawOrgId, 10)
+  const projectId = Number.parseInt(rawProjectId, 10)
+  const { data: organization } = useQuery(orgQueryOptions(orgId))
+  const { data: project } = useQuery(projectQueryOptions(orgId, projectId))
+  if (!organization || !project) return null
+  return (
+    <ActivityPage
       key={`${organization.id}-${project.id}`}
       organization={organization}
       project={project}

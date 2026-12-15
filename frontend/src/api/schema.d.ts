@@ -167,6 +167,52 @@ export interface paths {
         patch: operations["orgs_partial_update"];
         trace?: never;
     };
+    "/api/orgs/{org_id}/activity/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Resolve and enforce organization membership before any handler runs.
+         *
+         *     Every tenant-scoped view inherits this mixin. Authenticated users who do not
+         *     belong to the requested organization receive 404 Not Found rather than 403, so
+         *     organization IDs and nested resources cannot be enumerated across tenants.
+         */
+        get: operations["orgs_activity_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{org_id}/analytics/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Resolve and enforce organization membership before any handler runs.
+         *
+         *     Every tenant-scoped view inherits this mixin. Authenticated users who do not
+         *     belong to the requested organization receive 404 Not Found rather than 403, so
+         *     organization IDs and nested resources cannot be enumerated across tenants.
+         */
+        get: operations["orgs_analytics_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/orgs/{org_id}/members/": {
         parameters: {
             query?: never;
@@ -502,11 +548,59 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ActivityLog: {
+            readonly id: number;
+            readonly organization_id: number;
+            readonly project_id: number | null;
+            readonly project_name: string | null;
+            readonly actor_id: number | null;
+            readonly actor_name: string | null;
+            /** Format: email */
+            readonly actor_email: string | null;
+            readonly verb: string;
+            readonly target_type: string;
+            readonly target_id: number | null;
+            readonly target_label: string;
+            readonly changes: unknown;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         AddMemberRequest: {
             /** Format: email */
             email: string;
             /** @default auditor */
             role: components["schemas"]["MembershipRoleEnum"];
+        };
+        AnalyticsOverview: {
+            project_count: number;
+            active_project_count: number;
+            finding_count: number;
+            open_finding_count: number;
+            resolved_finding_count: number;
+            critical_finding_count: number;
+            high_finding_count: number;
+            /** Format: double */
+            average_cvss: number | null;
+            severity_counts: components["schemas"]["BreakdownItem"][];
+            status_counts: components["schemas"]["BreakdownItem"][];
+            category_counts: components["schemas"]["BreakdownItem"][];
+            source_counts: components["schemas"]["BreakdownItem"][];
+            projects: components["schemas"]["AnalyticsProject"][];
+        };
+        AnalyticsProject: {
+            id: number;
+            name: string;
+            client_name: string;
+            status: string;
+            total_findings: number;
+            open_findings: number;
+            critical_findings: number;
+            high_findings: number;
+        };
+        BreakdownItem: {
+            key: string;
+            title: string;
+            count: number;
         };
         Comment: {
             readonly id: number;
@@ -699,6 +793,19 @@ export interface components {
             name: string;
             slug?: string;
         };
+        PaginatedActivityLogList: {
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?cursor=cD00ODY%3D"
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+             */
+            previous?: string | null;
+            results: components["schemas"]["ActivityLog"][];
+        };
         PaginatedFindingList: {
             /**
              * Format: uri
@@ -825,9 +932,12 @@ export interface components {
         /**
          * @description * `pip_audit` - pip-audit
          *     * `npm_audit` - npm audit
+         *     * `bandit` - Bandit
+         *     * `semgrep` - Semgrep
+         *     * `nuclei` - nuclei
          * @enum {string}
          */
-        ScanImportToolEnum: "pip_audit" | "npm_audit";
+        ScanImportToolEnum: "pip_audit" | "npm_audit" | "bandit" | "semgrep" | "nuclei";
         User: {
             readonly id: number;
             /** Format: email */
@@ -1092,6 +1202,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Organization"];
+                };
+            };
+        };
+    };
+    orgs_activity_list: {
+        parameters: {
+            query?: {
+                /** @description The pagination cursor value. */
+                cursor?: string;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description Filter activity entries by project ID. */
+                project_id?: number;
+                /** @description Filter activity entries by event verb (e.g. 'finding.status_changed'). */
+                verb?: string;
+            };
+            header?: never;
+            path: {
+                org_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedActivityLogList"];
+                };
+            };
+        };
+    };
+    orgs_analytics_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsOverview"];
                 };
             };
         };

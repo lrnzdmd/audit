@@ -162,7 +162,7 @@ describe('Scanner imports UI and live polling', () => {
     // Select npm audit radio option and upload file
     await user.click(screen.getByRole('radio', { name: /npm audit/i }))
     await user.upload(
-      screen.getByLabelText('Upload scanner JSON report'),
+      screen.getByLabelText('Upload scanner JSON or JSONL report'),
       new File(['{"vulnerabilities":{}}'], 'npm-audit.json', { type: 'application/json' }),
     )
 

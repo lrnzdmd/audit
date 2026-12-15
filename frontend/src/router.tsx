@@ -34,9 +34,12 @@ import { PROJECT_STATUSES } from '@/features/projects/schemas'
 import { HomePage } from '@/features/workspace/home-page'
 import {
   FindingDetailView,
+  OrgActivityView,
+  OrgDashboardView,
   OrgLayoutView,
   OrgProjectsView,
   OrgSettingsView,
+  ProjectActivityView,
   ProjectFindingsView,
   ProjectImportsView,
 } from '@/features/workspace/org-routes'
@@ -152,6 +155,18 @@ const orgIndexRoute = createRoute({
   beforeLoad: ({ params }) => {
     throw redirect({ to: '/orgs/$orgId/projects', params: { orgId: params.orgId }, replace: true })
   },
+})
+
+const orgDashboardRoute = createRoute({
+  getParentRoute: () => orgLayoutRoute,
+  path: '/overview',
+  component: OrgDashboardView,
+})
+
+const orgActivityRoute = createRoute({
+  getParentRoute: () => orgLayoutRoute,
+  path: '/activity',
+  component: OrgActivityView,
 })
 
 const orgProjectsRoute = createRoute({
@@ -283,6 +298,25 @@ const projectImportsRoute = createRoute({
   notFoundComponent: NotFoundPage,
 })
 
+const projectActivityRoute = createRoute({
+  getParentRoute: () => orgLayoutRoute,
+  path: '/projects/$projectId/activity',
+  beforeLoad: async ({ context, params }) => {
+    const projectId = parsePositiveInt(params.projectId)
+    try {
+      await context.queryClient.ensureQueryData(projectQueryOptions(context.orgId, projectId))
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) {
+        throw notFound()
+      }
+      throw error
+    }
+    return { projectId }
+  },
+  component: ProjectActivityView,
+  notFoundComponent: NotFoundPage,
+})
+
 const orgSettingsRoute = createRoute({
   getParentRoute: () => orgLayoutRoute,
   path: '/settings',
@@ -295,10 +329,13 @@ const routeTree = rootRoute.addChildren([
   registerRoute,
   orgLayoutRoute.addChildren([
     orgIndexRoute,
+    orgDashboardRoute,
+    orgActivityRoute,
     orgProjectsRoute,
     projectFindingsRoute,
     findingDetailRoute,
     projectImportsRoute,
+    projectActivityRoute,
     orgSettingsRoute,
   ]),
 ])

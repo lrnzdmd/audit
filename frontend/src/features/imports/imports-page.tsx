@@ -49,6 +49,24 @@ const TOOLS: Array<{
     ecosystem: 'Node.js / npm dependencies (v6 & v7+)',
     commandHint: 'npm audit --json > npm-audit.json',
   },
+  {
+    id: 'bandit',
+    name: 'Bandit',
+    ecosystem: 'Python static analysis (SAST)',
+    commandHint: 'bandit -r . -f json -o bandit.json',
+  },
+  {
+    id: 'semgrep',
+    name: 'Semgrep',
+    ecosystem: 'Multi-language SAST rules',
+    commandHint: 'semgrep --json --output semgrep.json',
+  },
+  {
+    id: 'nuclei',
+    name: 'nuclei',
+    ecosystem: 'DAST templates (JSON or JSONL)',
+    commandHint: 'nuclei -jsonl -o nuclei.jsonl',
+  },
 ]
 
 const STATUS_STYLE: Record<
@@ -301,8 +319,8 @@ export function ImportsPage({
           <input
             ref={fileInputRef}
             type="file"
-            accept=".json,application/json"
-            aria-label="Upload scanner JSON report"
+            accept=".json,.jsonl,application/json,application/x-ndjson"
+            aria-label="Upload scanner JSON or JSONL report"
             className="sr-only"
             onChange={(event) => {
               const selected = event.target.files?.[0]
@@ -315,7 +333,7 @@ export function ImportsPage({
           <Upload className="size-5 text-aurora-3" aria-hidden="true" />
           <div className="text-sm text-muted-foreground">
             Drop a <span className="font-mono text-foreground">{activeToolMeta.name}</span> JSON
-            report here, or{' '}
+            or JSONL report here, or{' '}
             <button
               type="button"
               disabled={uploadMutation.isPending}
@@ -326,7 +344,8 @@ export function ImportsPage({
             </button>
           </div>
           <p className="font-mono text-[11px] text-muted-foreground/75">
-            UTF-8 JSON · max 5 MB · max nesting depth 32 · processed asynchronously via Celery
+            UTF-8 JSON / JSONL · max 5 MB · max nesting depth 32 · processed asynchronously via
+            Celery
           </p>
         </div>
       </SpotlightCard>
@@ -357,9 +376,10 @@ export function ImportsPage({
             <FileJson className="size-6 text-muted-foreground" aria-hidden="true" />
             <p className="text-sm font-medium">No scanner reports imported yet</p>
             <p className="max-w-md text-xs text-muted-foreground">
-              Upload a <code className="font-mono">pip-audit</code> or{' '}
-              <code className="font-mono">npm audit</code> JSON file above to populate findings
-              automatically.
+              Upload a <code className="font-mono">pip-audit</code>,{' '}
+              <code className="font-mono">npm audit</code>, <code className="font-mono">Bandit</code>,{' '}
+              <code className="font-mono">Semgrep</code>, or <code className="font-mono">nuclei</code>{' '}
+              report above to populate findings automatically.
             </p>
           </div>
         )}
@@ -399,7 +419,8 @@ function ImportJobCard({
 }) {
   const statusInfo = STATUS_STYLE[job.status]
   const isActive = job.status === 'pending' || job.status === 'running'
-  const toolLabel = job.tool === 'pip_audit' ? 'pip-audit' : 'npm audit'
+  const toolLabel =
+    TOOLS.find((tool) => tool.id === job.tool)?.name ?? job.tool
 
   return (
     <article className="glass space-y-3.5 rounded-2xl p-5">
