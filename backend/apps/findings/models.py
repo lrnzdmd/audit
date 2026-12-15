@@ -1,7 +1,11 @@
+import uuid
+from pathlib import PurePosixPath
 from typing import Any
 
 from django.conf import settings
 from django.db import models
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 from django.utils import timezone
 
 from apps.projects.models import Project
@@ -175,3 +179,78 @@ ALLOWED_TRANSITIONS: dict[str, tuple[str, ...]] = {
 def allowed_transitions_for(current_status: str) -> list[str]:
     """Return the ordered list of statuses a finding can transition to."""
     return list(ALLOWED_TRANSITIONS.get(current_status, ()))
+
+
+class Comment(models.Model):
+    """Markdown discussion comment attached to a finding."""
+
+    finding = models.ForeignKey(
+        Finding,
+        on_delete=models.CASCADE,
+        related_name="comments",
+    )
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="finding_comments",
+    )
+    body = models.TextField(max_length=10000)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+
+    def __str__(self) -> str:
+        return f"Comment #{self.pk} on finding #{self.finding_id}"
+
+
+def evidence_upload_path(instance: Evidence, filename: str) -> str:
+    """Generate an unguessable storage path; never trust the client filename."""
+    suffix = PurePosixPath(filename).suffix.lower()
+    allowed_exts = {".png", ".jpg", ".gif", ".webp", ".pdf", ".json", ".txt"}
+    safe_ext = suffix if suffix in allowed_exts else ".bin"
+    return f"evidence/{uuid.uuid4().hex}{safe_ext}"
+
+
+class Evidence(models.Model):
+    """Proof attached to a finding: either a verified file or a text/HTTP snippet."""
+
+    class Kind(models.TextChoices):
+        FILE = "file", "File attachment"
+        SNIPPET = "snippet", "Code / HTTP snippet"
+
+    finding = models.ForeignKey(
+        Finding,
+        on_delete=models.CASCADE,
+        related_name="evidence_items",
+    )
+    uploaded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="uploaded_evidence",
+    )
+    kind = models.CharField(max_length=16, choices=Kind.choices)
+    title = models.CharField(max_length=150)
+    file = models.FileField(upload_to=evidence_upload_path, blank=True, default="")
+    original_filename = models.CharField(max_length=200, blank=True, default="")
+    content_type = models.CharField(max_length=100, blank=True, default="")
+    file_size = models.PositiveIntegerField(default=0)
+    snippet = models.TextField(blank=True, default="", max_length=50000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self) -> str:
+        return f"{self.title} ({self.kind})"
+
+
+@receiver(post_delete, sender=Evidence)
+def _delete_evidence_file_on_row_delete(
+    sender: type[Evidence], instance: Evidence, **_: Any
+) -> None:
+    if instance.file and instance.file.name:
+        instance.file.storage.delete(instance.file.name)

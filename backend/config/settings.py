@@ -125,6 +125,13 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+# Uploaded evidence lives outside any public static route and is served
+# exclusively through authenticated API views as attachments.
+MEDIA_ROOT = Path(env("DJANGO_MEDIA_ROOT", str(BASE_DIR / "media")))
+EVIDENCE_MAX_UPLOAD_BYTES = int(env("EVIDENCE_MAX_UPLOAD_BYTES", str(10 * 1024 * 1024)))
+DATA_UPLOAD_MAX_MEMORY_SIZE = EVIDENCE_MAX_UPLOAD_BYTES + (1024 * 1024)
+FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
+
 # --- Security ---------------------------------------------------------------
 # Session-cookie auth: the session cookie is HttpOnly; the CSRF cookie stays
 # readable by the SPA, which sends it back in the X-CSRFToken header.
@@ -190,6 +197,7 @@ SPECTACULAR_SETTINGS = {
         "FindingSeverityEnum": "apps.findings.models.Finding.Severity",
         "FindingCategoryEnum": "apps.findings.models.Finding.Category",
         "FindingSourceEnum": "apps.findings.models.Finding.Source",
+        "EvidenceKindEnum": "apps.findings.models.Evidence.Kind",
     },
 }
 

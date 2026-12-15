@@ -1,5 +1,8 @@
 from typing import Any
 
+from django.conf import settings
+from django.core.files.uploadedfile import UploadedFile
+from django.urls import reverse
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -11,7 +14,12 @@ from .cvss import (
     calculate_cvss_v31_base_score,
     severity_for_cvss_score,
 )
-from .models import Finding, allowed_transitions_for
+from .models import Comment, Evidence, Finding, allowed_transitions_for
+from .upload_validation import EvidenceValidationError, inspect_evidence_upload
+
+
+def _strip_nul(text: str) -> str:
+    return text.replace("\x00", "")
 
 
 class FindingSerializer(serializers.ModelSerializer[Finding]):
@@ -33,6 +41,8 @@ class FindingSerializer(serializers.ModelSerializer[Finding]):
     created_by_name = serializers.SerializerMethodField()
     created_by_email = serializers.SerializerMethodField()
     allowed_transitions = serializers.SerializerMethodField()
+    comment_count = serializers.SerializerMethodField()
+    evidence_count = serializers.SerializerMethodField()
 
     class Meta:
         model = Finding
@@ -56,6 +66,8 @@ class FindingSerializer(serializers.ModelSerializer[Finding]):
             "assignee_email",
             "created_by_name",
             "created_by_email",
+            "comment_count",
+            "evidence_count",
             "first_seen",
             "last_seen",
             "created_at",
@@ -72,6 +84,8 @@ class FindingSerializer(serializers.ModelSerializer[Finding]):
             "assignee_email",
             "created_by_name",
             "created_by_email",
+            "comment_count",
+            "evidence_count",
             "first_seen",
             "last_seen",
             "created_at",
@@ -79,10 +93,16 @@ class FindingSerializer(serializers.ModelSerializer[Finding]):
         )
 
     def validate_title(self, value: str) -> str:
-        cleaned = value.strip()
+        cleaned = _strip_nul(value).strip()
         if not cleaned:
             raise serializers.ValidationError("Finding title cannot be blank.")
         return cleaned
+
+    def validate_description(self, value: str) -> str:
+        return _strip_nul(value)
+
+    def validate_recommendation(self, value: str) -> str:
+        return _strip_nul(value)
 
     def validate_cvss_vector(self, value: str) -> str:
         cleaned = value.strip()
@@ -123,7 +143,6 @@ class FindingSerializer(serializers.ModelSerializer[Finding]):
         return value
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
-        # If creating a finding with a CVSS vector and no explicit severity, derive severity.
         if (
             self.instance is None
             and attrs.get("cvss_vector")
@@ -155,3 +174,181 @@ class FindingSerializer(serializers.ModelSerializer[Finding]):
     )
     def get_allowed_transitions(self, obj: Finding) -> list[str]:
         return allowed_transitions_for(obj.status)
+
+    @extend_schema_field(serializers.IntegerField())
+    def get_comment_count(self, obj: Finding) -> int:
+        annotated = getattr(obj, "comment_count", None)
+        return annotated if isinstance(annotated, int) else obj.comments.count()
+
+    @extend_schema_field(serializers.IntegerField())
+    def get_evidence_count(self, obj: Finding) -> int:
+        annotated = getattr(obj, "evidence_count", None)
+        return annotated if isinstance(annotated, int) else obj.evidence_items.count()
+
+
+class CommentSerializer(serializers.ModelSerializer[Comment]):
+    author_id = serializers.IntegerField(source="author.id", read_only=True)
+    author_name = serializers.CharField(source="author.full_name", read_only=True)
+    author_email = serializers.EmailField(source="author.email", read_only=True)
+
+    class Meta:
+        model = Comment
+        fields = (
+            "id",
+            "finding_id",
+            "author_id",
+            "author_name",
+            "author_email",
+            "body",
+            "created_at",
+            "updated_at",
+        )
+        read_only_fields = (
+            "id",
+            "finding_id",
+            "author_id",
+            "author_name",
+            "author_email",
+            "created_at",
+            "updated_at",
+        )
+
+    def validate_body(self, value: str) -> str:
+        cleaned = _strip_nul(value).strip()
+        if not cleaned:
+            raise serializers.ValidationError("Comment body cannot be blank.")
+        return cleaned
+
+
+class EvidenceSerializer(serializers.ModelSerializer[Evidence]):
+    uploaded_by_id = serializers.SerializerMethodField()
+    uploaded_by_name = serializers.SerializerMethodField()
+    uploaded_by_email = serializers.SerializerMethodField()
+    download_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Evidence
+        fields = (
+            "id",
+            "finding_id",
+            "kind",
+            "title",
+            "original_filename",
+            "content_type",
+            "file_size",
+            "snippet",
+            "download_url",
+            "uploaded_by_id",
+            "uploaded_by_name",
+            "uploaded_by_email",
+            "created_at",
+        )
+        read_only_fields = fields
+
+    @extend_schema_field(serializers.IntegerField(allow_null=True))
+    def get_uploaded_by_id(self, obj: Evidence) -> int | None:
+        return obj.uploaded_by_id
+
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_uploaded_by_name(self, obj: Evidence) -> str | None:
+        return obj.uploaded_by.full_name if obj.uploaded_by else None
+
+    @extend_schema_field(serializers.EmailField(allow_null=True))
+    def get_uploaded_by_email(self, obj: Evidence) -> str | None:
+        return obj.uploaded_by.email if obj.uploaded_by else None
+
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_download_url(self, obj: Evidence) -> str | None:
+        if obj.kind != Evidence.Kind.FILE:
+            return None
+        finding = obj.finding
+        return reverse(
+            "finding-evidence-download",
+            kwargs={
+                "org_id": finding.project.organization_id,
+                "project_id": finding.project_id,
+                "finding_id": obj.finding_id,
+                "pk": obj.pk,
+            },
+        )
+
+
+class CreateEvidenceSerializer(serializers.Serializer[Evidence]):
+    title = serializers.CharField(max_length=150, required=False, allow_blank=True, default="")
+    file = serializers.FileField(required=False, allow_null=True, write_only=True)
+    snippet = serializers.CharField(
+        max_length=50000,
+        required=False,
+        allow_blank=True,
+        default="",
+        trim_whitespace=False,
+    )
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        uploaded: UploadedFile[bytes] | None = attrs.get("file")
+        raw_snippet: str = _strip_nul(attrs.get("snippet", ""))
+        has_file = uploaded is not None
+        has_snippet = bool(raw_snippet.strip())
+
+        if has_file and has_snippet:
+            raise serializers.ValidationError("Provide either a file or a snippet, not both.")
+        if not has_file and not has_snippet:
+            raise serializers.ValidationError(
+                "Provide either an uploaded file or a non-empty text snippet."
+            )
+
+        title = _strip_nul(attrs.get("title", "")).strip()
+
+        if uploaded is not None:
+            try:
+                if uploaded.file is None:
+                    raise EvidenceValidationError("Uploaded file is empty.")
+                verified = inspect_evidence_upload(
+                    uploaded.file,
+                    original_name=uploaded.name,
+                    declared_size=uploaded.size,
+                    max_bytes=settings.EVIDENCE_MAX_UPLOAD_BYTES,
+                )
+            except EvidenceValidationError as error:
+                raise serializers.ValidationError({"file": [str(error)]}) from error
+
+            # Force a safe server-verified extension on storage; never keep user path/ext.
+            uploaded.name = f"upload{verified.extension}"
+            attrs["verified"] = verified
+            attrs["title"] = title or verified.safe_original_filename[:150]
+            attrs["snippet"] = ""
+        else:
+            if not title:
+                raise serializers.ValidationError(
+                    {"title": ["Title is required for snippet evidence."]}
+                )
+            attrs["title"] = title
+            attrs["snippet"] = raw_snippet
+
+        return attrs
+
+    def create(self, validated_data: dict[str, Any]) -> Evidence:
+        finding: Finding = self.context["finding"]
+        uploaded_by: User = self.context["user"]
+        uploaded: UploadedFile[bytes] | None = validated_data.get("file")
+
+        if uploaded is not None:
+            verified = validated_data["verified"]
+            return Evidence.objects.create(
+                finding=finding,
+                uploaded_by=uploaded_by,
+                kind=Evidence.Kind.FILE,
+                title=validated_data["title"],
+                file=uploaded,
+                original_filename=verified.safe_original_filename,
+                content_type=verified.content_type,
+                file_size=verified.size_bytes,
+            )
+
+        return Evidence.objects.create(
+            finding=finding,
+            uploaded_by=uploaded_by,
+            kind=Evidence.Kind.SNIPPET,
+            title=validated_data["title"],
+            snippet=validated_data["snippet"],
+        )

@@ -1,17 +1,21 @@
 from decimal import Decimal
 from typing import Any, cast
 
-from django.db.models import Case, DecimalField, IntegerField, Q, QuerySet, Value, When
+from django.db.models import Case, Count, DecimalField, IntegerField, Q, QuerySet, Value, When
 from django.db.models.functions import Coalesce
-from django.http import Http404
+from django.http import FileResponse, Http404
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework import generics, serializers
+from rest_framework import generics, serializers, status
+from rest_framework.exceptions import PermissionDenied
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import BasePermission, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from apps.accounts.models import User
+from apps.organizations.models import Membership
 from apps.organizations.permissions import (
     IsOrganizationAuditorOrOwner,
     IsOrganizationOwner,
@@ -19,9 +23,14 @@ from apps.organizations.permissions import (
 )
 from apps.projects.models import Project
 
-from .models import Finding
+from .models import Comment, Evidence, Finding
 from .pagination import VALID_ORDERINGS, FindingCursorPagination
-from .serializers import FindingSerializer
+from .serializers import (
+    CommentSerializer,
+    CreateEvidenceSerializer,
+    EvidenceSerializer,
+    FindingSerializer,
+)
 
 
 class ProjectScopedMixin(OrganizationScopedMixin):
@@ -44,6 +53,27 @@ class ProjectScopedMixin(OrganizationScopedMixin):
         self.project = project
 
 
+class FindingScopedMixin(ProjectScopedMixin):
+    """Resolve organization, project, and finding in one chain; any mismatch raises 404."""
+
+    finding_url_kwarg: str = "finding_id"
+    finding: Finding
+
+    def check_permissions(self, request: Request) -> None:
+        super().check_permissions(request)
+        if not request.user or not request.user.is_authenticated:
+            return
+        finding_id = self.kwargs.get(self.finding_url_kwarg)
+        finding = (
+            Finding.objects.select_related("project")
+            .filter(pk=finding_id, project=self.project)
+            .first()
+        )
+        if finding is None:
+            raise Http404
+        self.finding = finding
+
+
 def _annotated_findings_for(project: Project) -> QuerySet[Finding]:
     severity_rank = Case(
         When(severity=Finding.Severity.CRITICAL, then=Value(5)),
@@ -64,6 +94,8 @@ def _annotated_findings_for(project: Project) -> QuerySet[Finding]:
                 Value(Decimal("-1.0")),
                 output_field=DecimalField(max_digits=3, decimal_places=1),
             ),
+            comment_count=Count("comments", distinct=True),
+            evidence_count=Count("evidence_items", distinct=True),
         )
     )
 
@@ -206,4 +238,143 @@ class FindingDetailView(
     def get_queryset(self) -> QuerySet[Finding]:
         if getattr(self, "swagger_fake_view", False):
             return Finding.objects.none()
-        return Finding.objects.filter(project=self.project).select_related("assignee", "created_by")
+        return _annotated_findings_for(self.project)
+
+
+class CommentListCreateView(
+    FindingScopedMixin,
+    generics.ListCreateAPIView[Comment],
+):
+    serializer_class = CommentSerializer
+    permission_classes = [IsAuthenticated, IsOrganizationAuditorOrOwner]
+
+    def get_queryset(self) -> QuerySet[Comment]:
+        if getattr(self, "swagger_fake_view", False):
+            return Comment.objects.none()
+        return Comment.objects.filter(finding=self.finding).select_related("author")
+
+    def perform_create(self, serializer: serializers.BaseSerializer[Comment]) -> None:
+        serializer.save(
+            finding=self.finding,
+            author=cast(User, self.request.user),
+        )
+
+
+class CommentDetailView(
+    FindingScopedMixin,
+    generics.RetrieveUpdateDestroyAPIView[Comment],
+):
+    serializer_class = CommentSerializer
+    permission_classes = [IsAuthenticated, IsOrganizationAuditorOrOwner]
+    http_method_names = ["patch", "delete", "options"]
+
+    def get_queryset(self) -> QuerySet[Comment]:
+        if getattr(self, "swagger_fake_view", False):
+            return Comment.objects.none()
+        return Comment.objects.filter(finding=self.finding).select_related("author")
+
+    def perform_update(self, serializer: serializers.BaseSerializer[Comment]) -> None:
+        comment = cast(Comment, serializer.instance)
+        if comment.author_id != cast(User, self.request.user).id:
+            raise PermissionDenied("Only the comment author can edit this comment.")
+        serializer.save()
+
+    def perform_destroy(self, instance: Comment) -> None:
+        user = cast(User, self.request.user)
+        is_owner = self.membership.role == Membership.Role.OWNER
+        if instance.author_id != user.id and not is_owner:
+            raise PermissionDenied(
+                "Only the comment author or an organization owner can delete it."
+            )
+        instance.delete()
+
+
+class EvidenceListCreateView(
+    FindingScopedMixin,
+    generics.ListCreateAPIView[Evidence],
+):
+    serializer_class = EvidenceSerializer
+    permission_classes = [IsAuthenticated, IsOrganizationAuditorOrOwner]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    def get_queryset(self) -> QuerySet[Evidence]:
+        if getattr(self, "swagger_fake_view", False):
+            return Evidence.objects.none()
+        return Evidence.objects.filter(finding=self.finding).select_related(
+            "uploaded_by",
+            "finding__project",
+        )
+
+    @extend_schema(request=CreateEvidenceSerializer, responses={201: EvidenceSerializer})
+    def post(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        serializer = CreateEvidenceSerializer(
+            data=request.data,
+            context={
+                "finding": self.finding,
+                "user": cast(User, request.user),
+                "request": request,
+            },
+        )
+        serializer.is_valid(raise_exception=True)
+        evidence = serializer.save()
+        return Response(EvidenceSerializer(evidence).data, status=status.HTTP_201_CREATED)
+
+
+class EvidenceDetailView(
+    FindingScopedMixin,
+    generics.DestroyAPIView[Evidence],
+):
+    serializer_class = EvidenceSerializer
+    permission_classes = [IsAuthenticated, IsOrganizationAuditorOrOwner]
+
+    def get_queryset(self) -> QuerySet[Evidence]:
+        if getattr(self, "swagger_fake_view", False):
+            return Evidence.objects.none()
+        return Evidence.objects.filter(finding=self.finding).select_related("uploaded_by")
+
+    def perform_destroy(self, instance: Evidence) -> None:
+        user = cast(User, self.request.user)
+        is_owner = self.membership.role == Membership.Role.OWNER
+        if instance.uploaded_by_id != user.id and not is_owner:
+            raise PermissionDenied(
+                "Only the uploader or an organization owner can delete evidence."
+            )
+        instance.delete()
+
+
+class EvidenceDownloadView(FindingScopedMixin, APIView):
+    """Stream an evidence attachment with strict anti-sniffing and sandbox headers."""
+
+    permission_classes = [IsAuthenticated, IsOrganizationAuditorOrOwner]
+
+    @extend_schema(
+        responses={
+            (200, "application/octet-stream"): OpenApiTypes.BINARY,
+        }
+    )
+    def get(self, request: Request, pk: int, *args: Any, **kwargs: Any) -> FileResponse:
+        evidence = Evidence.objects.filter(
+            pk=pk,
+            finding=self.finding,
+            kind=Evidence.Kind.FILE,
+        ).first()
+        if (
+            evidence is None
+            or not evidence.file
+            or not evidence.file.name
+            or not evidence.file.storage.exists(evidence.file.name)
+        ):
+            raise Http404
+
+        stream = evidence.file.open("rb")
+        response = FileResponse(
+            stream,
+            as_attachment=True,
+            filename=evidence.original_filename or "evidence.bin",
+            content_type=evidence.content_type or "application/octet-stream",
+        )
+        response["X-Content-Type-Options"] = "nosniff"
+        response["Content-Security-Policy"] = "default-src 'none'; sandbox"
+        response["Cross-Origin-Resource-Policy"] = "same-origin"
+        response["Cache-Control"] = "private, no-store"
+        return response
