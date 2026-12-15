@@ -47,7 +47,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/User'
+                $ref: '#/components/schemas/LoginResponse'
           description: ''
   /api/auth/logout/:
     post:
@@ -104,6 +104,100 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
+          description: ''
+  /api/auth/totp/confirm/:
+    post:
+      operationId: auth_totp_confirm_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TOTPCodeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TOTPCodeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TOTPCodeRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TOTPConfirmResponse'
+          description: ''
+  /api/auth/totp/disable/:
+    post:
+      operationId: auth_totp_disable_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TOTPDisableRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TOTPDisableRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TOTPDisableRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/auth/totp/setup/:
+    post:
+      operationId: auth_totp_setup_create
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TOTPSetup'
+          description: ''
+  /api/auth/totp/verify/:
+    post:
+      operationId: auth_totp_verify_create
+      description: |-
+        Enforce CSRF even for anonymous requests.
+
+        DRF's SessionAuthentication only checks CSRF for authenticated users, which
+        leaves login and registration open to login-CSRF. These views check it always.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TOTPVerifyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TOTPVerifyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TOTPVerifyRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
           description: ''
   /api/health/:
     get:
@@ -1974,6 +2068,17 @@ components:
       required:
       - email
       - password
+    LoginResponse:
+      type: object
+      properties:
+        totp_required:
+          type: boolean
+        challenge:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+      required:
+      - totp_required
     Membership:
       type: object
       properties:
@@ -2435,6 +2540,70 @@ components:
         * `bandit` - Bandit
         * `semgrep` - Semgrep
         * `nuclei` - nuclei
+    TOTPCodeRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 6
+          maxLength: 6
+      required:
+      - code
+    TOTPConfirmResponse:
+      type: object
+      properties:
+        recovery_codes:
+          type: array
+          items:
+            type: string
+      required:
+      - recovery_codes
+    TOTPDisableRequest:
+      type: object
+      properties:
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 128
+        code:
+          type: string
+          minLength: 6
+          maxLength: 32
+      required:
+      - code
+      - password
+    TOTPSetup:
+      type: object
+      properties:
+        secret:
+          type: string
+        otpauth_uri:
+          type: string
+        issuer:
+          type: string
+        account:
+          type: string
+          format: email
+      required:
+      - account
+      - issuer
+      - otpauth_uri
+      - secret
+    TOTPVerifyRequest:
+      type: object
+      properties:
+        challenge:
+          type: string
+          minLength: 1
+        code:
+          type: string
+          maxLength: 8
+        recovery_code:
+          type: string
+          maxLength: 32
+      required:
+      - challenge
     User:
       type: object
       properties:
@@ -2452,6 +2621,9 @@ components:
           type: string
           format: date-time
           readOnly: true
+        totp_enabled:
+          type: boolean
+          readOnly: true
         memberships:
           type: array
           items:
@@ -2463,6 +2635,7 @@ components:
       - full_name
       - id
       - memberships
+      - totp_enabled
     UserMembershipSummary:
       type: object
       properties:

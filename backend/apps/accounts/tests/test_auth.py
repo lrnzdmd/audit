@@ -103,7 +103,9 @@ def test_login_with_valid_credentials(client: APIClient, make_user: Callable[...
     response = login(client)
 
     assert response.status_code == 200
-    assert response.json()["email"] == "ada@example.com"
+    body = response.json()
+    assert body["totp_required"] is False
+    assert body["user"]["email"] == "ada@example.com"
     assert client.get(reverse("auth-me")).status_code == 200
 
 

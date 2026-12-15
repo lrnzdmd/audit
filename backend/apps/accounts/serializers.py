@@ -13,10 +13,11 @@ from .models import User
 
 class UserSerializer(serializers.ModelSerializer[User]):
     memberships = UserMembershipSummarySerializer(many=True, read_only=True)
+    totp_enabled = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = User
-        fields = ("id", "email", "full_name", "date_joined", "memberships")
+        fields = ("id", "email", "full_name", "date_joined", "totp_enabled", "memberships")
         read_only_fields = fields
 
 
@@ -69,4 +70,43 @@ class LoginSerializer(serializers.Serializer[User]):
         if user is None:
             self.fail("invalid_credentials")
         attrs["user"] = user
+        return attrs
+
+
+class LoginResponseSerializer(serializers.Serializer[dict[str, Any]]):
+    totp_required = serializers.BooleanField()
+    challenge = serializers.CharField(required=False)
+    user = UserSerializer(required=False)
+
+
+class TOTPSetupSerializer(serializers.Serializer[dict[str, Any]]):
+    secret = serializers.CharField()
+    otpauth_uri = serializers.CharField()
+    issuer = serializers.CharField()
+    account = serializers.EmailField()
+
+
+class TOTPConfirmResponseSerializer(serializers.Serializer[dict[str, Any]]):
+    recovery_codes = serializers.ListField(child=serializers.CharField())
+
+
+class TOTPCodeSerializer(serializers.Serializer[dict[str, Any]]):
+    code = serializers.CharField(min_length=6, max_length=6)
+
+
+class TOTPDisableSerializer(serializers.Serializer[dict[str, Any]]):
+    password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=128)
+    code = serializers.CharField(min_length=6, max_length=32)
+
+
+class TOTPVerifySerializer(serializers.Serializer[dict[str, Any]]):
+    challenge = serializers.CharField()
+    code = serializers.CharField(required=False, allow_blank=True, max_length=8)
+    recovery_code = serializers.CharField(required=False, allow_blank=True, max_length=32)
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        if not attrs.get("code") and not attrs.get("recovery_code"):
+            raise serializers.ValidationError(
+                {"code": ["Enter an authenticator code or a recovery code."]}
+            )
         return attrs
