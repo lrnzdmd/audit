@@ -3,10 +3,11 @@
 A platform for managing web application security audits: record findings, import scanner results,
 track fixes through to verification, and generate the report for the client.
 
-> **Status: Phase 2 in progress.** Phase 1 MVP is complete (organizations, roles, projects,
-> findings, server-side CVSS v3.1, comments, and verified evidence attachments). Scanner ingestion,
-> the organization activity log, the security analytics dashboard, and PDF project reports are now
-> in place; production deployment remains.
+> **Status: Phase 2 complete, Phase 3 in progress.** Phase 1 MVP is complete (organizations, roles,
+> projects, findings, server-side CVSS v3.1, comments, and verified evidence attachments). Scanner
+> ingestion, the organization activity log, the security analytics dashboard, PDF project reports,
+> and a production Compose stack are in place; the only Phase 2 item left is hosting the public
+> demo. TOTP two-factor authentication from Phase 3 has shipped.
 
 ## Stack
 
@@ -111,6 +112,11 @@ pre-commit install
 - **Session cookies, not tokens in `localStorage`.** The SPA and the API are served from the same origin;
   the session cookie is `HttpOnly`, so an XSS cannot read it. Unsafe requests carry Django's CSRF token.
 - **Deny by default.** Every API endpoint requires authentication unless it explicitly opts out.
+- **Two-factor authentication without a second credential store.** TOTP secrets are encrypted at
+  rest with a key derived from `SECRET_KEY`; recovery codes are kept only as salted HMACs. The
+  password step returns a five-minute signed challenge instead of a session, so a stolen password
+  alone never authenticates, and used TOTP counters are persisted so a captured code cannot be
+  replayed.
 - **Strict tenant isolation (`404`, not `403`).** Every resource is scoped through the user's organization membership; cross-tenant requests receive `404 Not Found` so IDs cannot be enumerated.
 - **Authoritative server-side CVSS v3.1.** Clients submit the base vector; the server computes `cvss_score` per the FIRST v3.1 specification so scores cannot be forged.
 - **Verified, non-executable uploads & XSS-safe Markdown.** Evidence uploads are magic-byte inspected (HTML/SVG/executables rejected), stored under UUID filenames outside static routes, and served exclusively via authenticated endpoints with `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`, and a sandbox `Content-Security-Policy`. Markdown is rendered to React nodes without raw HTML passthrough and restricts links to `http`/`https`/`mailto`.
@@ -135,4 +141,8 @@ pre-commit install
   - [ ] production deployment with a public demo
     - [x] production Compose stack with gunicorn, nginx, Celery, healthchecks and deployment docs
     - [ ] deploy the public demo
-- [ ] **Phase 3 — Extras**: real-time updates, TOTP 2FA, client portal, self-audit in `SECURITY.md`
+- [ ] **Phase 3 — Extras**:
+  - [x] TOTP two-factor authentication with recovery codes
+  - [ ] real-time updates
+  - [ ] client portal
+  - [ ] self-audit in `SECURITY.md`
