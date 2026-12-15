@@ -1,0 +1,38 @@
+{
+  "dependencies": [
+    {
+      "name": "Django",
+      "version": "4.2.0",
+      "vulns": [
+        {
+          "id": "PYSEC-2023-222",
+          "fix_versions": ["4.2.7"],
+          "aliases": ["CVE-2023-43665", "GHSA-f6f8-9mx6-9mx2"],
+          "description": "Denial-of-service possibility in django.utils.text.Truncator chars() and words() methods with HTML input."
+        }
+      ]
+    },
+    {
+      "name": "requests",
+      "version": "2.25.0",
+      "vulns": [
+        {
+          "id": "PYSEC-2023-74",
+          "fix_versions": ["2.31.0"],
+          "aliases": ["CVE-2023-32681"],
+          "description": "Unintended leak of Proxy-Authorization header to destination servers during cross-origin HTTPS redirects."
+        }
+      ]
+    },
+    {
+      "name": "certifi",
+      "version": "2024.8.30",
+      "vulns": []
+    },
+    {
+      "name": "internal-pkg",
+      "skip_reason": "Dependency not found on PyPI and could not be audited: internal-pkg"
+    }
+  ],
+  "fixes": []
+}

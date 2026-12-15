@@ -13,3 +13,5 @@ def _plain_http_in_tests(settings: Settings, tmp_path: Path) -> None:
     """
     settings.SECURE_SSL_REDIRECT = False
     settings.MEDIA_ROOT = tmp_path / "media"
+    settings.CELERY_TASK_ALWAYS_EAGER = True
+    settings.CELERY_TASK_EAGER_PROPAGATES = True

@@ -13,6 +13,10 @@ urlpatterns = [
         "api/orgs/<int:org_id>/projects/<int:project_id>/findings/",
         include("apps.findings.urls"),
     ),
+    path(
+        "api/orgs/<int:org_id>/projects/<int:project_id>/imports/",
+        include("apps.imports.urls"),
+    ),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
 ]
 

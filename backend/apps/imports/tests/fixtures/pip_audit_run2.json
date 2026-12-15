@@ -1,0 +1,34 @@
+{
+  "dependencies": [
+    {
+      "name": "Django",
+      "version": "4.2.16",
+      "vulns": []
+    },
+    {
+      "name": "requests",
+      "version": "2.25.1",
+      "vulns": [
+        {
+          "id": "GHSA-j8r2-6x86-q33q",
+          "fix_versions": ["2.31.0"],
+          "aliases": ["CVE-2023-32681", "PYSEC-2023-74"],
+          "description": "Unintended leak of Proxy-Authorization header to destination servers during cross-origin HTTPS redirects."
+        }
+      ]
+    },
+    {
+      "name": "urllib3",
+      "version": "1.26.4",
+      "vulns": [
+        {
+          "id": "PYSEC-2023-212",
+          "fix_versions": ["1.26.18", "2.0.7"],
+          "aliases": ["CVE-2023-45803"],
+          "description": "urllib3 request body not stripped after redirect from 303 status changes method to GET."
+        }
+      ]
+    }
+  ],
+  "fixes": []
+}

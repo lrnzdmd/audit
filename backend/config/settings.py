@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "apps.organizations",
     "apps.projects",
     "apps.findings",
+    "apps.imports",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -129,6 +130,9 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 # exclusively through authenticated API views as attachments.
 MEDIA_ROOT = Path(env("DJANGO_MEDIA_ROOT", str(BASE_DIR / "media")))
 EVIDENCE_MAX_UPLOAD_BYTES = int(env("EVIDENCE_MAX_UPLOAD_BYTES", str(10 * 1024 * 1024)))
+SCAN_IMPORT_MAX_BYTES = int(env("SCAN_IMPORT_MAX_BYTES", str(5 * 1024 * 1024)))
+SCAN_IMPORT_MAX_JSON_DEPTH = int(env("SCAN_IMPORT_MAX_JSON_DEPTH", "32"))
+SCAN_IMPORT_MAX_FINDINGS = int(env("SCAN_IMPORT_MAX_FINDINGS", "5000"))
 DATA_UPLOAD_MAX_MEMORY_SIZE = EVIDENCE_MAX_UPLOAD_BYTES + (1024 * 1024)
 FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
 
@@ -198,8 +202,19 @@ SPECTACULAR_SETTINGS = {
         "FindingCategoryEnum": "apps.findings.models.Finding.Category",
         "FindingSourceEnum": "apps.findings.models.Finding.Source",
         "EvidenceKindEnum": "apps.findings.models.Evidence.Kind",
+        "ScanImportToolEnum": "apps.imports.models.ScanImport.Tool",
+        "ScanImportStatusEnum": "apps.imports.models.ScanImport.Status",
     },
 }
+
+# --- Celery (background jobs) -----------------------------------------------
+
+CELERY_BROKER_URL = env("CELERY_BROKER_URL", "redis://localhost:6379/0")
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_TASK_TIME_LIMIT = 120
+CELERY_TASK_SOFT_TIME_LIMIT = 90
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 
 # --- Logging ----------------------------------------------------------------
 

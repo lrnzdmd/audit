@@ -3,7 +3,7 @@
 #   docker compose up --build
 #
 # Only the frontend and backend are published, and only on localhost.
-# The database is reachable exclusively from the internal network.
+# PostgreSQL and Redis live exclusively on the internal Docker network.
 
 services:
   db:
@@ -20,6 +20,14 @@ services:
       timeout: 3s
       retries: 10
 
+  redis:
+    image: redis:8-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   backend:
     build:
       context: ./backend
@@ -27,6 +35,7 @@ services:
     env_file: .env
     environment:
       POSTGRES_HOST: db
+      CELERY_BROKER_URL: redis://redis:6379/0
     volumes:
       - ./backend:/app
     ports:
@@ -34,7 +43,26 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
+
+  worker:
+    build:
+      context: ./backend
+      target: dev
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      CELERY_BROKER_URL: redis://redis:6379/0
+    volumes:
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: celery -A config worker --loglevel=info --concurrency=2
 
   frontend:
     build:
