@@ -15,7 +15,7 @@ track fixes through to verification, and generate the report for the client.
 | Backend | Python 3.14, Django, Django REST Framework, PostgreSQL, drf-spectacular (OpenAPI) |
 | Frontend | React, TypeScript (strict), Vite, Tailwind CSS, shadcn/ui |
 | Quality | pytest, ruff, mypy (strict) · Vitest, Testing Library, oxlint |
-| Infra | Docker Compose, GitHub Actions, pre-commit, gitleaks |
+| Infra | Docker Compose, nginx, gunicorn, Celery, GitHub Actions, pre-commit, gitleaks |
 
 ## Getting started
 
@@ -35,6 +35,55 @@ To populate repeatable demo organizations, projects, findings, comments, and evi
 ```sh
 docker compose exec backend python manage.py seed_demo --superuser
 ```
+
+## Production deployment
+
+The repository ships a production Compose stack (`docker-compose.prod.yml`): PostgreSQL, Redis,
+gunicorn (running migrations and `collectstatic` on boot), a Celery worker, and an nginx image that
+serves the built SPA and proxies `/api` to the backend. There are no source bind mounts and neither
+the database nor Redis is published.
+
+1. Create the production environment file and replace every placeholder:
+
+   ```sh
+   cp deploy/production.env.example .env
+   ```
+
+   At minimum set `DJANGO_SECRET_KEY`, `POSTGRES_PASSWORD`, `DJANGO_ALLOWED_HOSTS`, and
+   `DJANGO_CSRF_TRUSTED_ORIGINS` (the public `https://` origin).
+
+2. Build and start the stack:
+
+   ```sh
+   docker compose -f docker-compose.prod.yml up --build -d
+   ```
+
+3. Terminate TLS in front of nginx. The stack binds to `127.0.0.1:8080` by default; point Caddy,
+   nginx, or Traefik at that address and keep `DJANGO_SECURE_SSL_REDIRECT=true`. For example, a
+   Caddy site block:
+
+   ```
+   audit.example.com {
+       reverse_proxy 127.0.0.1:8080
+   }
+   ```
+
+   Only set `DJANGO_SECURE_SSL_REDIRECT=false` for a plain-HTTP smoke test on localhost.
+
+4. Seed the public demo (optional):
+
+   ```sh
+   docker compose -f docker-compose.prod.yml exec backend python manage.py seed_demo --superuser
+   ```
+
+Operational notes:
+
+- `docker compose -f docker-compose.prod.yml ps` and `logs -f` show service and health status.
+- Upgrades: `git pull && docker compose -f docker-compose.prod.yml up --build -d`; migrations run
+  automatically before gunicorn starts.
+- Back up PostgreSQL (`pg_dump` through the `db` service) and the `media-data` volume; uploaded
+  evidence is not reconstructible from the database.
+- Scale workers with `GUNICORN_WORKERS` and `CELERY_CONCURRENCY` in `.env`.
 
 ### Running checks locally
 
@@ -84,4 +133,6 @@ pre-commit install
   - [x] organization analytics dashboard
   - [x] PDF reports
   - [ ] production deployment with a public demo
+    - [x] production Compose stack with gunicorn, nginx, Celery, healthchecks and deployment docs
+    - [ ] deploy the public demo
 - [ ] **Phase 3 — Extras**: real-time updates, TOTP 2FA, client portal, self-audit in `SECURITY.md`

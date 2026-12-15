@@ -24,6 +24,9 @@ FROM base AS prod
 COPY requirements.txt ./
 RUN pip install -r requirements.txt
 COPY --chown=app:app . .
+# Named volumes inherit this ownership on first use, so the non-root user can
+# populate collected static files and write evidence uploads.
+RUN mkdir -p /app/staticfiles /app/media && chown -R app:app /app/staticfiles /app/media
 USER app
 EXPOSE 8000
 CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3"]

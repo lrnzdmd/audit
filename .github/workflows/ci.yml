@@ -115,3 +115,5 @@ jobs:
         run: docker build --target prod -t audit-backend backend
       - name: Build frontend (dev target)
         run: docker build --target dev -t audit-frontend frontend
+      - name: Build frontend (prod target)
+        run: docker build --target prod -t audit-frontend-prod frontend
