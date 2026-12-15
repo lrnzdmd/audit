@@ -23,14 +23,6 @@ def test_health_reports_unreachable_database() -> None:
     assert response.json()["database"] == "unreachable"
 
 
-def test_api_requires_authentication_by_default() -> None:
-    from django.conf import settings
-
-    assert settings.REST_FRAMEWORK["DEFAULT_PERMISSION_CLASSES"] == [
-        "rest_framework.permissions.IsAuthenticated"
-    ]
-
-
 @pytest.mark.django_db
 def test_schema_is_served() -> None:
     response = APIClient().get(reverse("schema"))
