@@ -1,6 +1,6 @@
 from typing import Any, cast
 
-from django.db.models import Q, QuerySet
+from django.db.models import Count, Q, QuerySet
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics, serializers
@@ -19,6 +19,21 @@ from .models import Project
 from .serializers import ProjectSerializer
 
 
+def _annotated_projects_for(organization_id: int) -> QuerySet[Project]:
+    return (
+        Project.objects.filter(organization_id=organization_id)
+        .select_related("created_by")
+        .annotate(
+            finding_critical_count=Count("findings", filter=Q(findings__severity="critical")),
+            finding_high_count=Count("findings", filter=Q(findings__severity="high")),
+            finding_medium_count=Count("findings", filter=Q(findings__severity="medium")),
+            finding_low_count=Count("findings", filter=Q(findings__severity="low")),
+            finding_info_count=Count("findings", filter=Q(findings__severity="info")),
+            finding_total_count=Count("findings"),
+        )
+    )
+
+
 class ProjectListCreateView(
     OrganizationScopedMixin,
     generics.ListCreateAPIView[Project],
@@ -29,9 +44,7 @@ class ProjectListCreateView(
     def get_queryset(self) -> QuerySet[Project]:
         if getattr(self, "swagger_fake_view", False):
             return Project.objects.none()
-        queryset = Project.objects.filter(organization=self.organization).select_related(
-            "created_by"
-        )
+        queryset = _annotated_projects_for(self.organization.id)
         status_param = self.request.query_params.get("status", "").strip()
         if status_param in Project.Status.values:
             queryset = queryset.filter(status=status_param)
@@ -86,4 +99,4 @@ class ProjectDetailView(
     def get_queryset(self) -> QuerySet[Project]:
         if getattr(self, "swagger_fake_view", False):
             return Project.objects.none()
-        return Project.objects.filter(organization=self.organization).select_related("created_by")
+        return _annotated_projects_for(self.organization.id)

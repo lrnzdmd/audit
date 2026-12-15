@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.organizations",
     "apps.projects",
+    "apps.findings",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -182,6 +183,14 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "0.0.1",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
+    "ENUM_NAME_OVERRIDES": {
+        "MembershipRoleEnum": "apps.organizations.models.Membership.Role",
+        "ProjectStatusEnum": "apps.projects.models.Project.Status",
+        "FindingStatusEnum": "apps.findings.models.Finding.Status",
+        "FindingSeverityEnum": "apps.findings.models.Finding.Severity",
+        "FindingCategoryEnum": "apps.findings.models.Finding.Category",
+        "FindingSourceEnum": "apps.findings.models.Finding.Source",
+    },
 }
 
 # --- Logging ----------------------------------------------------------------
