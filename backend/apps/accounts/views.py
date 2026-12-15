@@ -80,4 +80,7 @@ class MeView(APIView):
     @extend_schema(responses={200: UserSerializer})
     def get(self, request: Request) -> Response:
         # IsAuthenticated guarantees a real user here.
-        return Response(UserSerializer(cast(User, request.user)).data)
+        user = User.objects.prefetch_related("memberships__organization").get(
+            pk=cast(User, request.user).pk
+        )
+        return Response(UserSerializer(user).data)

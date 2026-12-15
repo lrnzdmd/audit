@@ -6,13 +6,17 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError
 from rest_framework import serializers
 
+from apps.organizations.serializers import UserMembershipSummarySerializer
+
 from .models import User
 
 
 class UserSerializer(serializers.ModelSerializer[User]):
+    memberships = UserMembershipSummarySerializer(many=True, read_only=True)
+
     class Meta:
         model = User
-        fields = ("id", "email", "full_name", "date_joined")
+        fields = ("id", "email", "full_name", "date_joined", "memberships")
         read_only_fields = fields
 
 
