@@ -3,6 +3,7 @@ import { useParams, useSearch } from '@tanstack/react-router'
 import { findingQueryOptions } from '@/features/findings/api'
 import { FindingDetailPage } from '@/features/findings/finding-detail-page'
 import { FindingsPage } from '@/features/findings/findings-page'
+import { ImportsPage } from '@/features/imports/imports-page'
 import { orgQueryOptions } from '@/features/organizations/api'
 import { OrgSettingsPage } from '@/features/organizations/org-settings-page'
 import { projectQueryOptions } from '@/features/projects/api'
@@ -77,6 +78,24 @@ export function FindingDetailView() {
       organization={organization}
       project={project}
       finding={finding}
+    />
+  )
+}
+
+export function ProjectImportsView() {
+  const { orgId: rawOrgId, projectId: rawProjectId } = useParams({
+    from: '/orgs/$orgId/projects/$projectId/imports',
+  })
+  const orgId = Number.parseInt(rawOrgId, 10)
+  const projectId = Number.parseInt(rawProjectId, 10)
+  const { data: organization } = useQuery(orgQueryOptions(orgId))
+  const { data: project } = useQuery(projectQueryOptions(orgId, projectId))
+  if (!organization || !project) return null
+  return (
+    <ImportsPage
+      key={`${organization.id}-${project.id}`}
+      organization={organization}
+      project={project}
     />
   )
 }

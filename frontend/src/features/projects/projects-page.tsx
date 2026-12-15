@@ -5,6 +5,7 @@ import {
   Building,
   Calendar,
   ExternalLink,
+  FileUp,
   FolderKanban,
   Globe,
   LoaderCircle,
@@ -424,6 +425,14 @@ export function ProjectsPage({
                       >
                         <span>Findings ({project.finding_counts.total})</span>
                         <ArrowRight className="size-3" aria-hidden="true" />
+                      </Link>
+                      <Link
+                        to="/orgs/$orgId/projects/$projectId/imports"
+                        params={{ orgId: String(organization.id), projectId: String(project.id) }}
+                        className="inline-flex items-center gap-1 font-sans text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        <FileUp className="size-3.5 text-aurora-1" aria-hidden="true" />
+                        <span>Imports</span>
                       </Link>
                       {dateWindow && (
                         <span className="inline-flex items-center gap-1.5">

@@ -24,6 +24,7 @@ import { Select } from '@/components/ui/select'
 import { FormAlert } from '@/features/auth/form-alert'
 import { type Organization, orgMembersQueryOptions } from '@/features/organizations/api'
 import { type Project, projectQueryKey, projectsQueryKey } from '@/features/projects/api'
+import { ProjectNav } from '@/features/projects/project-nav'
 import { cn } from '@/lib/utils'
 import {
   deleteFinding,
@@ -204,6 +205,13 @@ export function FindingsPage({
             <span>New finding</span>
           </Button>
         </div>
+
+        <ProjectNav
+          orgId={organization.id}
+          projectId={project.id}
+          active="findings"
+          findingCount={project.finding_counts.total}
+        />
 
         {/* Severity summary strip */}
         <div className="flex flex-wrap items-center gap-2 pt-1">

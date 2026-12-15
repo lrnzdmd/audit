@@ -1159,6 +1159,137 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/orgs/{org_id}/projects/{project_id}/imports/:
+    get:
+      operationId: orgs_projects_imports_list
+      description: |-
+        Resolve both organization membership and project ownership inside that organization.
+
+        Missing or cross-tenant projects always raise 404 Not Found.
+      parameters:
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ScanImport'
+          description: ''
+    post:
+      operationId: orgs_projects_imports_create
+      description: |-
+        Resolve both organization membership and project ownership inside that organization.
+
+        Missing or cross-tenant projects always raise 404 Not Found.
+      parameters:
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CreateScanImportRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CreateScanImportRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScanImport'
+          description: ''
+  /api/orgs/{org_id}/projects/{project_id}/imports/{id}/:
+    get:
+      operationId: orgs_projects_imports_retrieve
+      description: |-
+        Resolve both organization membership and project ownership inside that organization.
+
+        Missing or cross-tenant projects always raise 404 Not Found.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScanImport'
+          description: ''
+    delete:
+      operationId: orgs_projects_imports_destroy
+      description: |-
+        Resolve both organization membership and project ownership inside that organization.
+
+        Missing or cross-tenant projects always raise 404 Not Found.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
 components:
   schemas:
     AddMemberRequest:
@@ -1239,6 +1370,18 @@ components:
           type: string
           default: ''
           maxLength: 50000
+    CreateScanImportRequest:
+      type: object
+      properties:
+        tool:
+          $ref: '#/components/schemas/ScanImportToolEnum'
+        file:
+          type: string
+          format: binary
+          writeOnly: true
+      required:
+      - file
+      - tool
     Evidence:
       type: object
       properties:
@@ -1898,6 +2041,114 @@ components:
       - email
       - full_name
       - password
+    ScanImport:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        project_id:
+          type: integer
+          readOnly: true
+        tool:
+          allOf:
+          - $ref: '#/components/schemas/ScanImportToolEnum'
+          readOnly: true
+        original_filename:
+          type: string
+          readOnly: true
+        file_size:
+          type: integer
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ScanImportStatusEnum'
+          readOnly: true
+        progress:
+          type: integer
+          readOnly: true
+        created_count:
+          type: integer
+          readOnly: true
+        updated_count:
+          type: integer
+          readOnly: true
+        unchanged_count:
+          type: integer
+          readOnly: true
+        missing_count:
+          type: integer
+          readOnly: true
+        missing_finding_ids:
+          type: array
+          items:
+            type: integer
+          readOnly: true
+        error_message:
+          type: string
+          readOnly: true
+        uploaded_by_name:
+          type: string
+          nullable: true
+          readOnly: true
+        uploaded_by_email:
+          type: string
+          format: email
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        started_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        finished_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - created_count
+      - error_message
+      - file_size
+      - finished_at
+      - id
+      - missing_count
+      - missing_finding_ids
+      - original_filename
+      - progress
+      - project_id
+      - started_at
+      - status
+      - tool
+      - unchanged_count
+      - updated_count
+      - uploaded_by_email
+      - uploaded_by_name
+    ScanImportStatusEnum:
+      enum:
+      - pending
+      - running
+      - done
+      - failed
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `running` - Running
+        * `done` - Completed
+        * `failed` - Failed
+    ScanImportToolEnum:
+      enum:
+      - pip_audit
+      - npm_audit
+      type: string
+      description: |-
+        * `pip_audit` - pip-audit
+        * `npm_audit` - npm audit
     User:
       type: object
       properties:

@@ -38,6 +38,7 @@ import {
   OrgProjectsView,
   OrgSettingsView,
   ProjectFindingsView,
+  ProjectImportsView,
 } from '@/features/workspace/org-routes'
 
 export type RouterContext = {
@@ -263,6 +264,25 @@ const findingDetailRoute = createRoute({
   notFoundComponent: NotFoundPage,
 })
 
+const projectImportsRoute = createRoute({
+  getParentRoute: () => orgLayoutRoute,
+  path: '/projects/$projectId/imports',
+  beforeLoad: async ({ context, params }) => {
+    const projectId = parsePositiveInt(params.projectId)
+    try {
+      await context.queryClient.ensureQueryData(projectQueryOptions(context.orgId, projectId))
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) {
+        throw notFound()
+      }
+      throw error
+    }
+    return { projectId }
+  },
+  component: ProjectImportsView,
+  notFoundComponent: NotFoundPage,
+})
+
 const orgSettingsRoute = createRoute({
   getParentRoute: () => orgLayoutRoute,
   path: '/settings',
@@ -278,6 +298,7 @@ const routeTree = rootRoute.addChildren([
     orgProjectsRoute,
     projectFindingsRoute,
     findingDetailRoute,
+    projectImportsRoute,
     orgSettingsRoute,
   ]),
 ])
