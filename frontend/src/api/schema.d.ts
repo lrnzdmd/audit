@@ -301,6 +301,63 @@ export interface paths {
         patch: operations["orgs_projects_partial_update"];
         trace?: never;
     };
+    "/api/orgs/{org_id}/projects/{project_id}/findings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Resolve both organization membership and project ownership inside that organization.
+         *
+         *     Missing or cross-tenant projects always raise 404 Not Found.
+         */
+        get: operations["orgs_projects_findings_list"];
+        put?: never;
+        /**
+         * @description Resolve both organization membership and project ownership inside that organization.
+         *
+         *     Missing or cross-tenant projects always raise 404 Not Found.
+         */
+        post: operations["orgs_projects_findings_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orgs/{org_id}/projects/{project_id}/findings/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Resolve both organization membership and project ownership inside that organization.
+         *
+         *     Missing or cross-tenant projects always raise 404 Not Found.
+         */
+        get: operations["orgs_projects_findings_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Resolve both organization membership and project ownership inside that organization.
+         *
+         *     Missing or cross-tenant projects always raise 404 Not Found.
+         */
+        delete: operations["orgs_projects_findings_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Resolve both organization membership and project ownership inside that organization.
+         *
+         *     Missing or cross-tenant projects always raise 404 Not Found.
+         */
+        patch: operations["orgs_projects_findings_partial_update"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -309,8 +366,104 @@ export interface components {
             /** Format: email */
             email: string;
             /** @default auditor */
-            role: components["schemas"]["RoleEnum"];
+            role: components["schemas"]["MembershipRoleEnum"];
         };
+        Finding: {
+            readonly id: number;
+            readonly project_id: number;
+            title: string;
+            description?: string;
+            severity?: components["schemas"]["FindingSeverityEnum"];
+            cvss_vector?: string;
+            /** Format: double */
+            readonly cvss_score: number | null;
+            status?: components["schemas"]["FindingStatusEnum"];
+            readonly allowed_transitions: components["schemas"]["FindingStatusEnum"][];
+            category?: components["schemas"]["FindingCategoryEnum"];
+            affected_component?: string;
+            recommendation?: string;
+            readonly fingerprint: string;
+            readonly source: components["schemas"]["FindingSourceEnum"];
+            assignee_id?: number | null;
+            readonly assignee_name: string | null;
+            /** Format: email */
+            readonly assignee_email: string | null;
+            readonly created_by_name: string | null;
+            /** Format: email */
+            readonly created_by_email: string | null;
+            /** Format: date-time */
+            readonly first_seen: string;
+            /** Format: date-time */
+            readonly last_seen: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /**
+         * @description * `a01_broken_access_control` - A01: Broken Access Control
+         *     * `a02_cryptographic_failures` - A02: Cryptographic Failures
+         *     * `a03_injection` - A03: Injection
+         *     * `a04_insecure_design` - A04: Insecure Design
+         *     * `a05_security_misconfiguration` - A05: Security Misconfiguration
+         *     * `a06_vulnerable_components` - A06: Vulnerable & Outdated Components
+         *     * `a07_auth_failures` - A07: Identification & Authentication Failures
+         *     * `a08_integrity_failures` - A08: Software & Data Integrity Failures
+         *     * `a09_logging_failures` - A09: Security Logging & Monitoring Failures
+         *     * `a10_ssrf` - A10: Server-Side Request Forgery (SSRF)
+         *     * `other` - Other
+         * @enum {string}
+         */
+        FindingCategoryEnum: "a01_broken_access_control" | "a02_cryptographic_failures" | "a03_injection" | "a04_insecure_design" | "a05_security_misconfiguration" | "a06_vulnerable_components" | "a07_auth_failures" | "a08_integrity_failures" | "a09_logging_failures" | "a10_ssrf" | "other";
+        FindingCounts: {
+            critical: number;
+            high: number;
+            medium: number;
+            low: number;
+            info: number;
+            total: number;
+        };
+        FindingRequest: {
+            title: string;
+            description?: string;
+            severity?: components["schemas"]["FindingSeverityEnum"];
+            cvss_vector?: string;
+            status?: components["schemas"]["FindingStatusEnum"];
+            category?: components["schemas"]["FindingCategoryEnum"];
+            affected_component?: string;
+            recommendation?: string;
+            assignee_id?: number | null;
+        };
+        /**
+         * @description * `critical` - Critical
+         *     * `high` - High
+         *     * `medium` - Medium
+         *     * `low` - Low
+         *     * `info` - Info
+         * @enum {string}
+         */
+        FindingSeverityEnum: "critical" | "high" | "medium" | "low" | "info";
+        /**
+         * @description * `manual` - Manual
+         *     * `pip_audit` - pip-audit
+         *     * `npm_audit` - npm audit
+         *     * `bandit` - Bandit
+         *     * `semgrep` - Semgrep
+         *     * `nuclei` - nuclei
+         * @enum {string}
+         */
+        FindingSourceEnum: "manual" | "pip_audit" | "npm_audit" | "bandit" | "semgrep" | "nuclei";
+        /**
+         * @description * `open` - Open
+         *     * `in_progress` - In progress
+         *     * `fixed` - Fixed
+         *     * `verified` - Verified
+         *     * `closed` - Closed
+         *     * `accepted_risk` - Accepted risk
+         *     * `false_positive` - False positive
+         * @enum {string}
+         */
+        FindingStatusEnum: "open" | "in_progress" | "fixed" | "verified" | "closed" | "accepted_risk" | "false_positive";
         Health: {
             status: string;
             database: string;
@@ -326,15 +479,21 @@ export interface components {
             /** Format: email */
             readonly email: string;
             readonly full_name: string;
-            role?: components["schemas"]["RoleEnum"];
+            role?: components["schemas"]["MembershipRoleEnum"];
             /** Format: date-time */
             readonly created_at: string;
         };
+        /**
+         * @description * `owner` - Owner
+         *     * `auditor` - Auditor
+         * @enum {string}
+         */
+        MembershipRoleEnum: "owner" | "auditor";
         Organization: {
             readonly id: number;
             name: string;
             slug?: string;
-            readonly role: components["schemas"]["RoleEnum"];
+            readonly role: components["schemas"]["MembershipRoleEnum"];
             readonly member_count: number;
             readonly project_count: number;
             /** Format: date-time */
@@ -345,6 +504,30 @@ export interface components {
         OrganizationRequest: {
             name: string;
             slug?: string;
+        };
+        PaginatedFindingList: {
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?cursor=cD00ODY%3D"
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+             */
+            previous?: string | null;
+            results: components["schemas"]["Finding"][];
+        };
+        PatchedFindingRequest: {
+            title?: string;
+            description?: string;
+            severity?: components["schemas"]["FindingSeverityEnum"];
+            cvss_vector?: string;
+            status?: components["schemas"]["FindingStatusEnum"];
+            category?: components["schemas"]["FindingCategoryEnum"];
+            affected_component?: string;
+            recommendation?: string;
+            assignee_id?: number | null;
         };
         PatchedOrganizationRequest: {
             name?: string;
@@ -359,10 +542,10 @@ export interface components {
             start_date?: string | null;
             /** Format: date */
             end_date?: string | null;
-            status?: components["schemas"]["StatusEnum"];
+            status?: components["schemas"]["ProjectStatusEnum"];
         };
         PatchedUpdateMemberRequest: {
-            role?: components["schemas"]["RoleEnum"];
+            role?: components["schemas"]["MembershipRoleEnum"];
         };
         Project: {
             readonly id: number;
@@ -375,7 +558,8 @@ export interface components {
             start_date?: string | null;
             /** Format: date */
             end_date?: string | null;
-            status?: components["schemas"]["StatusEnum"];
+            status?: components["schemas"]["ProjectStatusEnum"];
+            readonly finding_counts: components["schemas"]["FindingCounts"];
             readonly created_by_name: string | null;
             /** Format: email */
             readonly created_by_email: string | null;
@@ -393,20 +577,8 @@ export interface components {
             start_date?: string | null;
             /** Format: date */
             end_date?: string | null;
-            status?: components["schemas"]["StatusEnum"];
+            status?: components["schemas"]["ProjectStatusEnum"];
         };
-        RegisterRequest: {
-            /** Format: email */
-            email: string;
-            full_name: string;
-            password: string;
-        };
-        /**
-         * @description * `owner` - Owner
-         *     * `auditor` - Auditor
-         * @enum {string}
-         */
-        RoleEnum: "owner" | "auditor";
         /**
          * @description * `planned` - Planned
          *     * `active` - Active
@@ -414,7 +586,13 @@ export interface components {
          *     * `archived` - Archived
          * @enum {string}
          */
-        StatusEnum: "planned" | "active" | "completed" | "archived";
+        ProjectStatusEnum: "planned" | "active" | "completed" | "archived";
+        RegisterRequest: {
+            /** Format: email */
+            email: string;
+            full_name: string;
+            password: string;
+        };
         User: {
             readonly id: number;
             /** Format: email */
@@ -428,7 +606,7 @@ export interface components {
             readonly organization_id: number;
             readonly organization_name: string;
             readonly organization_slug: string;
-            readonly role: components["schemas"]["RoleEnum"];
+            readonly role: components["schemas"]["MembershipRoleEnum"];
         };
     };
     responses: never;
@@ -922,6 +1100,145 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Project"];
+                };
+            };
+        };
+    };
+    orgs_projects_findings_list: {
+        parameters: {
+            query?: {
+                /** @description Filter by assignee user ID or 'unassigned'. */
+                assignee?: string;
+                category?: "a01_broken_access_control" | "a02_cryptographic_failures" | "a03_injection" | "a04_insecure_design" | "a05_security_misconfiguration" | "a06_vulnerable_components" | "a07_auth_failures" | "a08_integrity_failures" | "a09_logging_failures" | "a10_ssrf" | "other";
+                /** @description The pagination cursor value. */
+                cursor?: string;
+                /** @description Sort order (cursor-paginated). */
+                ordering?: "-created_at" | "-cvss_score" | "-severity" | "-title" | "-updated_at" | "created_at" | "cvss_score" | "severity" | "title" | "updated_at";
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description Case-insensitive search across title, component, description, and recommendation. */
+                search?: string;
+                severity?: "critical" | "high" | "info" | "low" | "medium";
+                source?: "bandit" | "manual" | "npm_audit" | "nuclei" | "pip_audit" | "semgrep";
+                status?: "accepted_risk" | "closed" | "false_positive" | "fixed" | "in_progress" | "open" | "verified";
+            };
+            header?: never;
+            path: {
+                org_id: number;
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedFindingList"];
+                };
+            };
+        };
+    };
+    orgs_projects_findings_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: number;
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FindingRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["FindingRequest"];
+                "multipart/form-data": components["schemas"]["FindingRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Finding"];
+                };
+            };
+        };
+    };
+    orgs_projects_findings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                org_id: number;
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Finding"];
+                };
+            };
+        };
+    };
+    orgs_projects_findings_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                org_id: number;
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    orgs_projects_findings_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                org_id: number;
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedFindingRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedFindingRequest"];
+                "multipart/form-data": components["schemas"]["PatchedFindingRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Finding"];
                 };
             };
         };

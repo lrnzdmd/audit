@@ -591,6 +591,270 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/orgs/{org_id}/projects/{project_id}/findings/:
+    get:
+      operationId: orgs_projects_findings_list
+      description: |-
+        Resolve both organization membership and project ownership inside that organization.
+
+        Missing or cross-tenant projects always raise 404 Not Found.
+      parameters:
+      - in: query
+        name: assignee
+        schema:
+          type: string
+        description: Filter by assignee user ID or 'unassigned'.
+      - in: query
+        name: category
+        schema:
+          type: string
+          enum:
+          - a01_broken_access_control
+          - a02_cryptographic_failures
+          - a03_injection
+          - a04_insecure_design
+          - a05_security_misconfiguration
+          - a06_vulnerable_components
+          - a07_auth_failures
+          - a08_integrity_failures
+          - a09_logging_failures
+          - a10_ssrf
+          - other
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: query
+        name: ordering
+        schema:
+          type: string
+          enum:
+          - -created_at
+          - -cvss_score
+          - -severity
+          - -title
+          - -updated_at
+          - created_at
+          - cvss_score
+          - severity
+          - title
+          - updated_at
+        description: Sort order (cursor-paginated).
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: path
+        name: project_id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: Case-insensitive search across title, component, description,
+          and recommendation.
+      - in: query
+        name: severity
+        schema:
+          type: string
+          enum:
+          - critical
+          - high
+          - info
+          - low
+          - medium
+      - in: query
+        name: source
+        schema:
+          type: string
+          enum:
+          - bandit
+          - manual
+          - npm_audit
+          - nuclei
+          - pip_audit
+          - semgrep
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - accepted_risk
+          - closed
+          - false_positive
+          - fixed
+          - in_progress
+          - open
+          - verified
+      tags:
+      - orgs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFindingList'
+          description: ''
+    post:
+      operationId: orgs_projects_findings_create
+      description: |-
+        Resolve both organization membership and project ownership inside that organization.
+
+        Missing or cross-tenant projects always raise 404 Not Found.
+      parameters:
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FindingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FindingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FindingRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Finding'
+          description: ''
+  /api/orgs/{org_id}/projects/{project_id}/findings/{id}/:
+    get:
+      operationId: orgs_projects_findings_retrieve
+      description: |-
+        Resolve both organization membership and project ownership inside that organization.
+
+        Missing or cross-tenant projects always raise 404 Not Found.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Finding'
+          description: ''
+    patch:
+      operationId: orgs_projects_findings_partial_update
+      description: |-
+        Resolve both organization membership and project ownership inside that organization.
+
+        Missing or cross-tenant projects always raise 404 Not Found.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedFindingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedFindingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedFindingRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Finding'
+          description: ''
+    delete:
+      operationId: orgs_projects_findings_destroy
+      description: |-
+        Resolve both organization membership and project ownership inside that organization.
+
+        Missing or cross-tenant projects always raise 404 Not Found.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: project_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orgs
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
 components:
   schemas:
     AddMemberRequest:
@@ -603,10 +867,236 @@ components:
           maxLength: 254
         role:
           allOf:
-          - $ref: '#/components/schemas/RoleEnum'
+          - $ref: '#/components/schemas/MembershipRoleEnum'
           default: auditor
       required:
       - email
+    Finding:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        project_id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        severity:
+          $ref: '#/components/schemas/FindingSeverityEnum'
+        cvss_vector:
+          type: string
+          maxLength: 128
+        cvss_score:
+          type: number
+          format: double
+          maximum: 100
+          minimum: -100
+          exclusiveMaximum: true
+          exclusiveMinimum: true
+          readOnly: true
+          nullable: true
+        status:
+          $ref: '#/components/schemas/FindingStatusEnum'
+        allowed_transitions:
+          type: array
+          items:
+            $ref: '#/components/schemas/FindingStatusEnum'
+          readOnly: true
+        category:
+          $ref: '#/components/schemas/FindingCategoryEnum'
+        affected_component:
+          type: string
+          maxLength: 255
+        recommendation:
+          type: string
+        fingerprint:
+          type: string
+          readOnly: true
+        source:
+          allOf:
+          - $ref: '#/components/schemas/FindingSourceEnum'
+          readOnly: true
+        assignee_id:
+          type: integer
+          nullable: true
+        assignee_name:
+          type: string
+          nullable: true
+          readOnly: true
+        assignee_email:
+          type: string
+          format: email
+          nullable: true
+          readOnly: true
+        created_by_name:
+          type: string
+          nullable: true
+          readOnly: true
+        created_by_email:
+          type: string
+          format: email
+          nullable: true
+          readOnly: true
+        first_seen:
+          type: string
+          format: date-time
+          readOnly: true
+        last_seen:
+          type: string
+          format: date-time
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - allowed_transitions
+      - assignee_email
+      - assignee_name
+      - created_at
+      - created_by_email
+      - created_by_name
+      - cvss_score
+      - fingerprint
+      - first_seen
+      - id
+      - last_seen
+      - project_id
+      - source
+      - title
+      - updated_at
+    FindingCategoryEnum:
+      enum:
+      - a01_broken_access_control
+      - a02_cryptographic_failures
+      - a03_injection
+      - a04_insecure_design
+      - a05_security_misconfiguration
+      - a06_vulnerable_components
+      - a07_auth_failures
+      - a08_integrity_failures
+      - a09_logging_failures
+      - a10_ssrf
+      - other
+      type: string
+      description: |-
+        * `a01_broken_access_control` - A01: Broken Access Control
+        * `a02_cryptographic_failures` - A02: Cryptographic Failures
+        * `a03_injection` - A03: Injection
+        * `a04_insecure_design` - A04: Insecure Design
+        * `a05_security_misconfiguration` - A05: Security Misconfiguration
+        * `a06_vulnerable_components` - A06: Vulnerable & Outdated Components
+        * `a07_auth_failures` - A07: Identification & Authentication Failures
+        * `a08_integrity_failures` - A08: Software & Data Integrity Failures
+        * `a09_logging_failures` - A09: Security Logging & Monitoring Failures
+        * `a10_ssrf` - A10: Server-Side Request Forgery (SSRF)
+        * `other` - Other
+    FindingCounts:
+      type: object
+      properties:
+        critical:
+          type: integer
+        high:
+          type: integer
+        medium:
+          type: integer
+        low:
+          type: integer
+        info:
+          type: integer
+        total:
+          type: integer
+      required:
+      - critical
+      - high
+      - info
+      - low
+      - medium
+      - total
+    FindingRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+        severity:
+          $ref: '#/components/schemas/FindingSeverityEnum'
+        cvss_vector:
+          type: string
+          maxLength: 128
+        status:
+          $ref: '#/components/schemas/FindingStatusEnum'
+        category:
+          $ref: '#/components/schemas/FindingCategoryEnum'
+        affected_component:
+          type: string
+          maxLength: 255
+        recommendation:
+          type: string
+        assignee_id:
+          type: integer
+          nullable: true
+      required:
+      - title
+    FindingSeverityEnum:
+      enum:
+      - critical
+      - high
+      - medium
+      - low
+      - info
+      type: string
+      description: |-
+        * `critical` - Critical
+        * `high` - High
+        * `medium` - Medium
+        * `low` - Low
+        * `info` - Info
+    FindingSourceEnum:
+      enum:
+      - manual
+      - pip_audit
+      - npm_audit
+      - bandit
+      - semgrep
+      - nuclei
+      type: string
+      description: |-
+        * `manual` - Manual
+        * `pip_audit` - pip-audit
+        * `npm_audit` - npm audit
+        * `bandit` - Bandit
+        * `semgrep` - Semgrep
+        * `nuclei` - nuclei
+    FindingStatusEnum:
+      enum:
+      - open
+      - in_progress
+      - fixed
+      - verified
+      - closed
+      - accepted_risk
+      - false_positive
+      type: string
+      description: |-
+        * `open` - Open
+        * `in_progress` - In progress
+        * `fixed` - Fixed
+        * `verified` - Verified
+        * `closed` - Closed
+        * `accepted_risk` - Accepted risk
+        * `false_positive` - False positive
     Health:
       type: object
       properties:
@@ -650,7 +1140,7 @@ components:
           type: string
           readOnly: true
         role:
-          $ref: '#/components/schemas/RoleEnum'
+          $ref: '#/components/schemas/MembershipRoleEnum'
         created_at:
           type: string
           format: date-time
@@ -661,6 +1151,14 @@ components:
       - full_name
       - id
       - user_id
+    MembershipRoleEnum:
+      enum:
+      - owner
+      - auditor
+      type: string
+      description: |-
+        * `owner` - Owner
+        * `auditor` - Auditor
     Organization:
       type: object
       properties:
@@ -679,7 +1177,7 @@ components:
             maxLength: 0
         role:
           allOf:
-          - $ref: '#/components/schemas/RoleEnum'
+          - $ref: '#/components/schemas/MembershipRoleEnum'
           readOnly: true
         member_count:
           type: integer
@@ -719,6 +1217,51 @@ components:
             maxLength: 0
       required:
       - name
+    PaginatedFindingList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Finding'
+    PatchedFindingRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+        severity:
+          $ref: '#/components/schemas/FindingSeverityEnum'
+        cvss_vector:
+          type: string
+          maxLength: 128
+        status:
+          $ref: '#/components/schemas/FindingStatusEnum'
+        category:
+          $ref: '#/components/schemas/FindingCategoryEnum'
+        affected_component:
+          type: string
+          maxLength: 255
+        recommendation:
+          type: string
+        assignee_id:
+          type: integer
+          nullable: true
     PatchedOrganizationRequest:
       type: object
       properties:
@@ -763,12 +1306,12 @@ components:
           format: date
           nullable: true
         status:
-          $ref: '#/components/schemas/StatusEnum'
+          $ref: '#/components/schemas/ProjectStatusEnum'
     PatchedUpdateMemberRequest:
       type: object
       properties:
         role:
-          $ref: '#/components/schemas/RoleEnum'
+          $ref: '#/components/schemas/MembershipRoleEnum'
     Project:
       type: object
       properties:
@@ -802,7 +1345,11 @@ components:
           format: date
           nullable: true
         status:
-          $ref: '#/components/schemas/StatusEnum'
+          $ref: '#/components/schemas/ProjectStatusEnum'
+        finding_counts:
+          allOf:
+          - $ref: '#/components/schemas/FindingCounts'
+          readOnly: true
         created_by_name:
           type: string
           nullable: true
@@ -825,6 +1372,7 @@ components:
       - created_at
       - created_by_email
       - created_by_name
+      - finding_counts
       - id
       - name
       - organization_id
@@ -859,10 +1407,22 @@ components:
           format: date
           nullable: true
         status:
-          $ref: '#/components/schemas/StatusEnum'
+          $ref: '#/components/schemas/ProjectStatusEnum'
       required:
       - client_name
       - name
+    ProjectStatusEnum:
+      enum:
+      - planned
+      - active
+      - completed
+      - archived
+      type: string
+      description: |-
+        * `planned` - Planned
+        * `active` - Active
+        * `completed` - Completed
+        * `archived` - Archived
     RegisterRequest:
       type: object
       properties:
@@ -884,26 +1444,6 @@ components:
       - email
       - full_name
       - password
-    RoleEnum:
-      enum:
-      - owner
-      - auditor
-      type: string
-      description: |-
-        * `owner` - Owner
-        * `auditor` - Auditor
-    StatusEnum:
-      enum:
-      - planned
-      - active
-      - completed
-      - archived
-      type: string
-      description: |-
-        * `planned` - Planned
-        * `active` - Active
-        * `completed` - Completed
-        * `archived` - Archived
     User:
       type: object
       properties:
@@ -947,7 +1487,7 @@ components:
           pattern: ^[-a-zA-Z0-9_]+$
         role:
           allOf:
-          - $ref: '#/components/schemas/RoleEnum'
+          - $ref: '#/components/schemas/MembershipRoleEnum'
           readOnly: true
       required:
       - organization_id

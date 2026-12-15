@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query'
 import { api, type Schemas, unwrap } from '@/api/client'
 
 export type Project = Schemas['Project']
-export type ProjectStatus = Schemas['StatusEnum']
+export type ProjectStatus = Schemas['ProjectStatusEnum']
 export type CreateProjectInput = Schemas['ProjectRequest']
 export type UpdateProjectInput = Schemas['PatchedProjectRequest']
 
@@ -11,8 +11,24 @@ export type ProjectFilters = {
   search?: string
 }
 
+export const projectQueryKey = (orgId: number, projectId: number) =>
+  ['orgs', orgId, 'projects', projectId] as const
+
 export const projectsQueryKey = (orgId: number, filters?: ProjectFilters) =>
   filters ? (['orgs', orgId, 'projects', filters] as const) : (['orgs', orgId, 'projects'] as const)
+
+export function projectQueryOptions(orgId: number, projectId: number) {
+  return queryOptions({
+    queryKey: projectQueryKey(orgId, projectId),
+    queryFn: async (): Promise<Project> =>
+      unwrap(
+        await api.GET('/api/orgs/{org_id}/projects/{id}/', {
+          params: { path: { org_id: orgId, id: projectId } },
+        }),
+      ),
+    retry: false,
+  })
+}
 
 export function projectsQueryOptions(orgId: number, filters: ProjectFilters = {}) {
   return queryOptions({

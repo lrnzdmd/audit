@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import {
+  ArrowRight,
   Building,
   Calendar,
   ExternalLink,
@@ -20,6 +21,7 @@ import { SpotlightCard } from '@/components/effects/spotlight-card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { FormAlert } from '@/features/auth/form-alert'
+import { FINDING_SEVERITIES, SEVERITY_META } from '@/features/findings/constants'
 import { type Organization, orgQueryKey, orgsQueryKey } from '@/features/organizations/api'
 import { cn } from '@/lib/utils'
 import {
@@ -331,7 +333,13 @@ export function ProjectsPage({
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 space-y-1">
                         <h2 className="truncate text-lg font-semibold tracking-tight">
-                          {project.name}
+                          <Link
+                            to="/orgs/$orgId/projects/$projectId/findings"
+                            params={{ orgId: String(organization.id), projectId: String(project.id) }}
+                            className="transition-colors hover:text-aurora-3"
+                          >
+                            {project.name}
+                          </Link>
                         </h2>
                         <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
                           <Building className="size-3.5 shrink-0 text-aurora-2" aria-hidden="true" />
@@ -380,17 +388,48 @@ export function ProjectsPage({
                         )}
                       </div>
                     )}
+                    {/* Severity finding counts */}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {FINDING_SEVERITIES.filter((sev) => project.finding_counts[sev] > 0).map(
+                        (sev) => (
+                          <span
+                            key={sev}
+                            className={cn(
+                              'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[11px]',
+                              SEVERITY_META[sev].badgeClass,
+                            )}
+                          >
+                            <span
+                              className={cn('size-1.5 rounded-full', SEVERITY_META[sev].dotClass)}
+                            />
+                            <span>{project.finding_counts[sev]}</span>
+                            <span className="sr-only">{SEVERITY_META[sev].label}</span>
+                          </span>
+                        ),
+                      )}
+                      {project.finding_counts.total === 0 && (
+                        <span className="font-mono text-[11px] text-muted-foreground/75">
+                          0 findings recorded
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-4">
                     <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-muted-foreground">
-                      {dateWindow ? (
+                      <Link
+                        to="/orgs/$orgId/projects/$projectId/findings"
+                        params={{ orgId: String(organization.id), projectId: String(project.id) }}
+                        className="inline-flex items-center gap-1 font-sans text-xs font-medium text-aurora-3 transition-colors hover:text-foreground"
+                      >
+                        <span>Findings ({project.finding_counts.total})</span>
+                        <ArrowRight className="size-3" aria-hidden="true" />
+                      </Link>
+                      {dateWindow && (
                         <span className="inline-flex items-center gap-1.5">
                           <Calendar className="size-3.5 text-aurora-1" aria-hidden="true" />
                           {dateWindow}
                         </span>
-                      ) : (
-                        <span>No schedule set</span>
                       )}
                     </div>
 

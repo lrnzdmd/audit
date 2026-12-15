@@ -12,11 +12,31 @@ import { NotFoundPage, RootLayout, RouteErrorPage } from '@/components/layout/ro
 import { meQueryOptions, safeRedirect } from '@/features/auth/api'
 import { LoginPage } from '@/features/auth/login-page'
 import { RegisterPage } from '@/features/auth/register-page'
+import type {
+  FindingCategory,
+  FindingFilters,
+  FindingOrdering,
+  FindingSeverity,
+  FindingSource,
+  FindingStatus,
+} from '@/features/findings/api'
+import {
+  FINDING_CATEGORIES,
+  FINDING_ORDERINGS,
+  FINDING_SEVERITIES,
+  FINDING_SOURCES,
+  FINDING_STATUSES,
+} from '@/features/findings/constants'
 import { orgQueryOptions } from '@/features/organizations/api'
-import type { ProjectFilters, ProjectStatus } from '@/features/projects/api'
+import { type ProjectFilters, projectQueryOptions, type ProjectStatus } from '@/features/projects/api'
 import { PROJECT_STATUSES } from '@/features/projects/schemas'
 import { HomePage } from '@/features/workspace/home-page'
-import { OrgLayoutView, OrgProjectsView, OrgSettingsView } from '@/features/workspace/org-routes'
+import {
+  OrgLayoutView,
+  OrgProjectsView,
+  OrgSettingsView,
+  ProjectFindingsView,
+} from '@/features/workspace/org-routes'
 
 export type RouterContext = {
   queryClient: QueryClient
@@ -26,7 +46,12 @@ type AuthSearch = {
   redirect?: string
 }
 
-const VALID_STATUSES = new Set<string>(PROJECT_STATUSES)
+const VALID_PROJECT_STATUSES = new Set<string>(PROJECT_STATUSES)
+const VALID_FINDING_SEVERITIES = new Set<string>(FINDING_SEVERITIES)
+const VALID_FINDING_STATUSES = new Set<string>(FINDING_STATUSES)
+const VALID_FINDING_CATEGORIES = new Set<string>(FINDING_CATEGORIES)
+const VALID_FINDING_SOURCES = new Set<string>(FINDING_SOURCES)
+const VALID_FINDING_ORDERINGS = new Set<string>(FINDING_ORDERINGS.map((o) => o.value))
 
 const rootRoute = createRootRouteWithContext<RouterContext>()({
   component: RootLayout,
@@ -42,7 +67,7 @@ async function getCurrentUserOrNull(queryClient: QueryClient) {
   }
 }
 
-function parseOrgId(raw: string): number {
+function parsePositiveInt(raw: string): number {
   if (!/^\d+$/.test(raw)) throw notFound()
   const parsed = Number.parseInt(raw, 10)
   if (!Number.isSafeInteger(parsed) || parsed <= 0) throw notFound()
@@ -103,7 +128,7 @@ const orgLayoutRoute = createRoute({
     if (!user) {
       throw redirect({ to: '/login', search: { redirect: location.href } })
     }
-    const orgId = parseOrgId(params.orgId)
+    const orgId = parsePositiveInt(params.orgId)
     try {
       await context.queryClient.ensureQueryData(orgQueryOptions(orgId))
     } catch (error) {
@@ -131,7 +156,7 @@ const orgProjectsRoute = createRoute({
   path: '/projects',
   validateSearch: (search: Record<string, unknown>): ProjectFilters => {
     const status =
-      typeof search.status === 'string' && VALID_STATUSES.has(search.status)
+      typeof search.status === 'string' && VALID_PROJECT_STATUSES.has(search.status)
         ? (search.status as ProjectStatus)
         : undefined
     const searchText =
@@ -146,6 +171,71 @@ const orgProjectsRoute = createRoute({
   component: OrgProjectsView,
 })
 
+const projectFindingsRoute = createRoute({
+  getParentRoute: () => orgLayoutRoute,
+  path: '/projects/$projectId/findings',
+  validateSearch: (search: Record<string, unknown>): FindingFilters => {
+    const severity =
+      typeof search.severity === 'string' && VALID_FINDING_SEVERITIES.has(search.severity)
+        ? (search.severity as FindingSeverity)
+        : undefined
+    const status =
+      typeof search.status === 'string' && VALID_FINDING_STATUSES.has(search.status)
+        ? (search.status as FindingStatus)
+        : undefined
+    const category =
+      typeof search.category === 'string' && VALID_FINDING_CATEGORIES.has(search.category)
+        ? (search.category as FindingCategory)
+        : undefined
+    const source =
+      typeof search.source === 'string' && VALID_FINDING_SOURCES.has(search.source)
+        ? (search.source as FindingSource)
+        : undefined
+    const assignee =
+      typeof search.assignee === 'string' &&
+      (search.assignee === 'unassigned' || /^\d+$/.test(search.assignee))
+        ? search.assignee
+        : undefined
+    const searchText =
+      typeof search.search === 'string' && search.search.trim().length > 0
+        ? search.search
+        : undefined
+    const ordering =
+      typeof search.ordering === 'string' && VALID_FINDING_ORDERINGS.has(search.ordering)
+        ? (search.ordering as FindingOrdering)
+        : undefined
+    const cursor =
+      typeof search.cursor === 'string' && search.cursor.trim().length > 0
+        ? search.cursor
+        : undefined
+
+    return {
+      ...(severity ? { severity } : {}),
+      ...(status ? { status } : {}),
+      ...(category ? { category } : {}),
+      ...(source ? { source } : {}),
+      ...(assignee ? { assignee } : {}),
+      ...(searchText ? { search: searchText } : {}),
+      ...(ordering ? { ordering } : {}),
+      ...(cursor ? { cursor } : {}),
+    }
+  },
+  beforeLoad: async ({ context, params }) => {
+    const projectId = parsePositiveInt(params.projectId)
+    try {
+      await context.queryClient.ensureQueryData(projectQueryOptions(context.orgId, projectId))
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) {
+        throw notFound()
+      }
+      throw error
+    }
+    return { projectId }
+  },
+  component: ProjectFindingsView,
+  notFoundComponent: NotFoundPage,
+})
+
 const orgSettingsRoute = createRoute({
   getParentRoute: () => orgLayoutRoute,
   path: '/settings',
@@ -156,7 +246,12 @@ const routeTree = rootRoute.addChildren([
   indexRoute,
   loginRoute,
   registerRoute,
-  orgLayoutRoute.addChildren([orgIndexRoute, orgProjectsRoute, orgSettingsRoute]),
+  orgLayoutRoute.addChildren([
+    orgIndexRoute,
+    orgProjectsRoute,
+    projectFindingsRoute,
+    orgSettingsRoute,
+  ]),
 ])
 
 export function createAppRouter(queryClient: QueryClient, history?: RouterHistory) {

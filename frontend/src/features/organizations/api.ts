@@ -6,7 +6,7 @@ export type CreateOrganizationInput = Schemas['OrganizationRequest']
 export type UpdateOrganizationInput = Schemas['PatchedOrganizationRequest']
 export type Membership = Schemas['Membership']
 export type AddMemberInput = Schemas['AddMemberRequest']
-export type MemberRole = Schemas['RoleEnum']
+export type MemberRole = Schemas['MembershipRoleEnum']
 
 export const orgsQueryKey = ['orgs'] as const
 export const orgQueryKey = (orgId: number) => ['orgs', orgId] as const

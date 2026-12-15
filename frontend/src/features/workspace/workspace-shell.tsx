@@ -72,7 +72,7 @@ export function WorkspaceShell({ activeOrg }: { activeOrg: Organization }) {
   if (!user) return null
 
   const orgIdParam = String(activeOrg.id)
-  const isProjectsTab = pathname.endsWith('/projects')
+  const isProjectsTab = pathname.includes('/projects')
   const isSettingsTab = pathname.endsWith('/settings')
 
   return (
