@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allowlist OWASP category constant false positive"
+paths = [
+  '''^frontend/src/features/findings/constants\.ts$''',
+]
